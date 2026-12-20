@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "WinUIChatApp (Package)": {
+      "commandName": "MsixPackage"
+    },
+    "WinUIChatApp (Unpackaged)": {
+      "commandName": "Project"
+    }
+  }
+}
