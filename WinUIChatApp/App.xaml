@@ -53,6 +53,14 @@
                 <Setter Property="Foreground" Value="{StaticResource BrandBrush}" />
             </Style>
 
+            <!-- Dòng báo lỗi nhỏ ngay dưới một ô nhập (màn hình đăng ký) -->
+            <Style x:Key="FieldErrorStyle" TargetType="TextBlock">
+                <Setter Property="Foreground" Value="{StaticResource ErrorBrush}" />
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="TextWrapping" Value="Wrap" />
+                <Setter Property="Visibility" Value="Collapsed" />
+            </Style>
+
             <!-- Ô tìm kiếm bo tròn -->
             <Style x:Key="SearchBoxStyle" TargetType="TextBox" BasedOn="{StaticResource DefaultTextBoxStyle}">
                 <Setter Property="CornerRadius" Value="20" />

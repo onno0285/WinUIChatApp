@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Màn hình đăng ký (sign.xml + RegisterActivity bên Android) -->
+<Page
+    x:Class="WinUIChatApp.RegisterPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Grid Background="{StaticResource ChatBackgroundBrush}">
+        <Border Width="380" Padding="28" CornerRadius="16"
+                Background="{StaticResource PanelBrush}"
+                HorizontalAlignment="Center" VerticalAlignment="Center">
+            <StackPanel Spacing="6">
+                <TextBlock Text="ĐĂNG KÝ" FontSize="28" FontWeight="Bold"
+                           Foreground="{StaticResource BrandBrush}" HorizontalAlignment="Center" />
+                <!-- Server lấy theo địa chỉ đã nhập ở màn hình đăng nhập -->
+                <TextBlock x:Name="txtServerInfo" FontSize="12" HorizontalAlignment="Center" Margin="0,0,0,12"
+                           Foreground="{StaticResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+
+                <TextBox x:Name="txtUser" Header="Tên đăng nhập" PlaceholderText="Tên đăng nhập" MaxLength="30"
+                         TextChanged="Field_Changed" />
+                <TextBlock x:Name="errUser" Style="{StaticResource FieldErrorStyle}" />
+
+                <PasswordBox x:Name="txtPass" Header="Mật khẩu" PlaceholderText="Mật khẩu"
+                             PasswordChanged="Field_Changed" />
+                <TextBlock x:Name="errPass" Style="{StaticResource FieldErrorStyle}" />
+
+                <PasswordBox x:Name="txtPass2" Header="Nhập lại mật khẩu" PlaceholderText="Nhập lại mật khẩu"
+                             PasswordChanged="Field_Changed" KeyDown="Pass2_KeyDown" />
+                <TextBlock x:Name="errPass2" Style="{StaticResource FieldErrorStyle}" />
+
+                <Button x:Name="btnRegister" Content="Đăng ký" HorizontalAlignment="Stretch" Height="40"
+                        Style="{StaticResource AccentButtonStyle}" Click="Register_Click" Margin="0,10,0,0" />
+
+                <ProgressRing x:Name="progress" IsActive="False" Width="24" Height="24" />
+                <!-- Lỗi chung, vd. không kết nối được server -->
+                <TextBlock x:Name="lblStatus" Foreground="{StaticResource ErrorBrush}" TextWrapping="Wrap"
+                           HorizontalAlignment="Center" TextAlignment="Center" />
+
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                    <TextBlock Text="Bạn đã có tài khoản? " VerticalAlignment="Center"
+                               Foreground="{StaticResource TextSecondaryBrush}" />
+                    <HyperlinkButton Content="Đăng nhập ngay" Padding="2,4" Click="ToLogin_Click" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </Grid>
+</Page>

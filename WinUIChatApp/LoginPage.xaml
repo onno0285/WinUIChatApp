@@ -29,12 +29,19 @@
 
                 <Button x:Name="btnLogin" Content="Đăng nhập" HorizontalAlignment="Stretch" Height="40"
                         Style="{StaticResource AccentButtonStyle}" Click="Login_Click" Margin="0,8,0,0"/>
-                <Button x:Name="btnRegister" Content="Đăng ký tài khoản mới" HorizontalAlignment="Stretch" Height="40"
-                        Click="Register_Click"/>
-
                 <ProgressRing x:Name="progress" IsActive="False" Width="24" Height="24"/>
+                <!-- Vừa đăng ký xong: dòng xanh "Đăng ký thành công! Vui lòng đăng nhập" -->
+                <TextBlock x:Name="lblSuccess" Foreground="{StaticResource OnlineBrush}" TextWrapping="Wrap"
+                           HorizontalAlignment="Center" TextAlignment="Center" Visibility="Collapsed"/>
                 <TextBlock x:Name="lblStatus" Foreground="{StaticResource ErrorBrush}" TextWrapping="Wrap"
                            HorizontalAlignment="Center" TextAlignment="Center"/>
+
+                <!-- Chuyển sang màn hình đăng ký riêng (giống tvToRegister bên Android) -->
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                    <TextBlock Text="Bạn chưa có tài khoản? " VerticalAlignment="Center"
+                               Foreground="{StaticResource TextSecondaryBrush}"/>
+                    <HyperlinkButton x:Name="btnToRegister" Content="Đăng ký ngay" Padding="2,4" Click="ToRegister_Click"/>
+                </StackPanel>
             </StackPanel>
         </Border>
     </Grid>
