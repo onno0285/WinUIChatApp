@@ -8,7 +8,6 @@ namespace WinUIChatApp
     // Provides application-specific behavior to supplement the default Application class.
     public partial class App : Application
     {
-        // Cửa sổ chính, dùng cho hộp thoại chọn file (cần handle của cửa sổ).
         public static Window? MainWindow { get; private set; }
 
 
@@ -26,7 +25,6 @@ namespace WinUIChatApp
             MainWindow = new MainWindow();
             MainWindow.Closed += (_, _) =>
             {
-                // Đóng cửa sổ chính thì đóng luôn các cửa sổ kho ảnh, ghi nốt dữ liệu xuống máy
                 Views.MediaGalleryWindow.CloseAll();
                 Services.ChatClient.Instance.Db?.Flush();
             };

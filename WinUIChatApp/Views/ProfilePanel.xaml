@@ -4,12 +4,10 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <!-- Trang Hồ sơ (profile.xml) -->
     <ScrollViewer>
         <StackPanel Padding="20,24,20,20" Spacing="0">
             <TextBlock Text="Hồ Sơ Cá Nhân" Style="{StaticResource PanelTitleStyle}" HorizontalAlignment="Center" />
 
-            <!-- Avatar: bấm để chọn ảnh mới -->
             <Button HorizontalAlignment="Center" Margin="0,18,0,0" Padding="0" CornerRadius="48"
                     Background="Transparent" BorderThickness="0" Click="ChangeAvatar_Click"
                     ToolTipService.ToolTip="Đổi ảnh đại diện">
@@ -26,7 +24,6 @@
             <TextBlock x:Name="txtStatus" FontSize="13" HorizontalAlignment="Center" Margin="0,2,0,0"
                        Foreground="{StaticResource TextSecondaryBrush}" />
 
-            <!-- Thẻ thông tin -->
             <Border Margin="0,24,0,0" Padding="16" CornerRadius="12" Background="{StaticResource ChatBackgroundBrush}">
                 <StackPanel Spacing="12">
                     <Grid>

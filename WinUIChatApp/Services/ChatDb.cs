@@ -33,6 +33,8 @@ namespace WinUIChatApp.Services
             _db = new SqliteConnection("Data Source=" + FilePath);
             _db.Open();
             Exec("PRAGMA journal_mode=WAL;");
+            // CẢNH BÁO: IF NOT EXISTS không sửa bảng đã có. Thêm / đổi cột ở đây thì phải viết ALTER TABLE
+            // hoặc xoá file chat.db cũ (tin chưa gửi được sẽ mất), nếu không app sẽ lỗi SQL.
             Exec(@"
                 -- Tin nhắn: giữ nguyên JSON server gửi (xem toClientMessage trong server.js)
                 CREATE TABLE IF NOT EXISTS messages (
@@ -98,9 +100,6 @@ namespace WinUIChatApp.Services
             return cmd;
         }
 
-        // TIN NHẮN
-
-        // Lưu (hoặc cập nhật khi bị sửa / thu hồi) một tin. Ghi thật sau khoảng 300 ms.
         public void SaveMessage(long id, string roomKey, JsonElement json)
         {
             lock (_lock)
@@ -134,13 +133,12 @@ namespace WinUIChatApp.Services
                 }
                 catch
                 {
-                    // Lỗi ghi (ổ đầy, file bị khoá...): bỏ qua, lần đồng bộ sau server gửi lại
+                    // Lỗi ghi (ổ đầy, file bị khoá...): bỏ qua để app không bị tắt
                 }
                 _queue.Clear();
             }
         }
 
-        // Các tin đã lưu, mỗi cuộc trò chuyện lấy tối đa perRoom tin mới nhất (cuộn lên sẽ tải thêm từ server).
         public List<JsonElement> LoadMessages(int perRoom = 200)
         {
             var result = new List<JsonElement>();
@@ -162,7 +160,6 @@ namespace WinUIChatApp.Services
             return result;
         }
 
-        // Tin cũ hơn beforeId đã có trên máy (cuộn lên khi mất kết nối).
         public List<JsonElement> LoadOlder(string roomKey, long beforeId, int limit)
         {
             var result = new List<JsonElement>();
@@ -186,7 +183,6 @@ namespace WinUIChatApp.Services
             return result;
         }
 
-        // Ảnh / video / tệp đã lưu trên máy của một cuộc trò chuyện (kho ảnh khi mất kết nối), mới nhất trước.
         public List<JsonElement> LoadMedia(string roomKey, string[] types, long beforeId, int limit)
         {
             var result = new List<JsonElement>();
@@ -214,9 +210,6 @@ namespace WinUIChatApp.Services
             return result;
         }
 
-        // FILE ĐÃ TẢI VỀ MÁY
-
-        // Đường dẫn đã lưu của một file trên server (null nếu chưa tải hoặc đã bị xoá khỏi máy).
         public string? DownloadedPath(string fileName)
         {
             lock (_lock)
@@ -239,8 +232,6 @@ namespace WinUIChatApp.Services
                 cmd.ExecuteNonQuery();
             }
         }
-
-        // TIN CHƯA GỬI ĐƯỢC
 
         public sealed record PendingRow(
             string ClientId, string RoomKey, string Target, string Payload, string Label,
@@ -297,8 +288,6 @@ namespace WinUIChatApp.Services
             }
             return result;
         }
-
-        // NGƯỜI DÙNG / NHÓM / LỜI MỜI
 
         // name: "users" | "groups" | "invites" | "me"
         public void SaveSnapshot(string name, JsonElement json)

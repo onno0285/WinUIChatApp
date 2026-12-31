@@ -1,6 +1,4 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<!-- Xem ảnh / video ngay trong app, phủ cả cửa sổ
-     (tương ứng activity_image_viewer.xml và activity_video_player.xml bên Android) -->
 <UserControl
     x:Class="WinUIChatApp.Views.MediaViewer"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -15,7 +13,6 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <!-- Thanh trên: người gửi, thời gian, Tải về, Đóng -->
         <Grid Padding="20,12" ColumnSpacing="8">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
@@ -27,7 +24,6 @@
                 <TextBlock x:Name="txtSubtitle" Foreground="#B0FFFFFF" FontSize="12" />
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
-                <!-- Ảnh: phóng to / thu nhỏ (lăn chuột kèm Ctrl cũng được) -->
                 <Button x:Name="btnZoomOut" Click="ZoomOut_Click" ToolTipService.ToolTip="Thu nhỏ"
                         Background="Transparent" BorderThickness="0" Foreground="White" Width="40" Height="40" Padding="0">
                     <FontIcon Glyph="&#xE71F;" FontSize="16" />
@@ -47,7 +43,6 @@
             </StackPanel>
         </Grid>
 
-        <!-- Ảnh: kéo để di chuyển, Ctrl + lăn chuột để phóng to (ZoomImageView bên Android) -->
         <ScrollViewer x:Name="imageScroll" Grid.Row="1" ZoomMode="Enabled" MinZoomFactor="0.2" MaxZoomFactor="8"
                       HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
                       HorizontalScrollMode="Enabled" VerticalScrollMode="Enabled" Visibility="Collapsed"
@@ -55,7 +50,6 @@
             <Image x:Name="image" Stretch="Uniform" ImageOpened="Image_Opened" ImageFailed="Image_Failed" />
         </ScrollViewer>
 
-        <!-- Video: có nút phát / tạm dừng / tua / âm lượng / toàn màn hình -->
         <MediaPlayerElement x:Name="player" Grid.Row="1" AreTransportControlsEnabled="True"
                             Margin="40,0,40,24" Visibility="Collapsed" />
 

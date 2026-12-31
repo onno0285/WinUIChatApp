@@ -5,7 +5,6 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:models="using:WinUIChatApp.Models">
 
-    <!-- Trang Home (home.xml): ô tìm kiếm + danh sách cuộc trò chuyện -->
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -14,7 +13,6 @@
 
         <StackPanel Padding="16,16,16,10" Spacing="12">
             <TextBlock Text="Đoạn chat" Style="{StaticResource PanelTitleStyle}" />
-            <!-- Ô tìm kiếm: lọc danh sách trò chuyện theo tên -->
             <TextBox x:Name="txtSearch" Style="{StaticResource SearchBoxStyle}"
                      PlaceholderText="Tìm kiếm ..." TextChanged="Search_TextChanged" />
         </StackPanel>
@@ -43,7 +41,6 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
 
-                        <!-- Ảnh đại diện + chấm xanh đang hoạt động -->
                         <Grid Width="48" Height="48">
                             <PersonPicture Width="48" Height="48" DisplayName="{x:Bind Name}"
                                            ProfilePicture="{x:Bind Avatar}" Visibility="{x:Bind HasAvatar}" />

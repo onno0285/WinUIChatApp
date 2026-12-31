@@ -19,7 +19,6 @@ namespace WinUIChatApp
 
             AppWindow.SetIcon("Assets/AppIcon.ico");
 
-            // Màn hình máy tính rộng: mở sẵn cửa sổ đủ chỗ cho 3 cột (thanh bên, danh sách, đoạn chat)
             AppWindow.Resize(new Windows.Graphics.SizeInt32(1280, 800));
 
             // Navigate the root frame to the main page on startup.

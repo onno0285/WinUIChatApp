@@ -5,7 +5,6 @@ using WinUIChatApp.Services;
 
 namespace WinUIChatApp.Views
 {
-    // Thông báo: lời mời kết bạn và lời mời vào nhóm, mỗi cái có nút Đồng ý / Từ chối (tương ứng NoticeActivity).
     public sealed partial class NoticePanel : UserControl
     {
         public event Action<ChatTarget, string>? OpenChat;
@@ -48,7 +47,6 @@ namespace WinUIChatApp.Views
             txtEmpty.Visibility = notices.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         }
 
-        // "Hết hạn sau 2 ngày", "Hết hạn sau 5 giờ"...
         private static string Remaining(long expiresAt)
         {
             var hours = (expiresAt - DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()) / 3_600_000;

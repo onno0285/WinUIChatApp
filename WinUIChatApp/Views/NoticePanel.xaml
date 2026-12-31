@@ -5,7 +5,6 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:models="using:WinUIChatApp.Models">
 
-    <!-- Trang Thông báo (notice.xml): lời mời kết bạn và lời mời vào nhóm -->
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />

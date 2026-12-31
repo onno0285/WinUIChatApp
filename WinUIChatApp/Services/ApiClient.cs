@@ -5,7 +5,6 @@ using WinUIChatApp.Models;
 
 namespace WinUIChatApp.Services
 {
-    // Gọi các API HTTP của server: đăng ký, đăng nhập, tải ảnh đại diện, tải ảnh / video / tệp lên.
     public static class ApiClient
     {
         private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromMinutes(5) };
@@ -13,7 +12,6 @@ namespace WinUIChatApp.Services
         public record AuthResult(bool Ok, string? Username = null, string? Token = null, string? Error = null);
         public record UploadResult(bool Ok, string? FileName = null, string? Kind = null, long AvatarVersion = 0, string? Error = null);
 
-        // POST /api/login hoặc /api/register với { username, password }.
         public static async Task<AuthResult> AuthAsync(string serverUrl, string username, string password, bool register)
         {
             try

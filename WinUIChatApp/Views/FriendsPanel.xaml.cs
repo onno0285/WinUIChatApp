@@ -5,9 +5,6 @@ using WinUIChatApp.Services;
 
 namespace WinUIChatApp.Views
 {
-    // Bạn bè (tương ứng FriendsActivity):
-    // - list trên: mọi người trên server mà mình chưa kết bạn (lọc theo ô tìm kiếm);
-    // - list dưới: bạn bè đã kết bạn (bấm vào để nhắn tin).
     public sealed partial class FriendsPanel : UserControl
     {
         public event Action<ChatTarget, string>? OpenChat;
@@ -21,7 +18,6 @@ namespace WinUIChatApp.Views
 
         private void Search_TextChanged(object sender, TextChangedEventArgs e) => Refresh();
 
-        // Danh sách tài khoản và trạng thái kết bạn lấy từ server.
         public void Refresh()
         {
             var query = txtSearch.Text.Trim();
@@ -45,7 +41,6 @@ namespace WinUIChatApp.Views
                 if (u.Friendship == "accepted") friends.Add(item);
                 else if (query.Length == 0 || u.Username.Contains(query, StringComparison.CurrentCultureIgnoreCase)) strangers.Add(item);
             }
-            // Người đang chờ mình đồng ý lên đầu
             strangers = strangers.OrderBy(s => s.Friendship == "received_pending" ? 0 : 1).ToList();
             friends = friends.OrderByDescending(f => f.IsOnline).ThenBy(f => f.Name).ToList();
 

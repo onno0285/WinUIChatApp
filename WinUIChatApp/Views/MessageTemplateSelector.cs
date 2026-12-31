@@ -4,7 +4,6 @@ using WinUIChatApp.Models;
 
 namespace WinUIChatApp.Views
 {
-    // Chọn mẫu hiển thị cho từng dòng: tin gửi, tin nhận, tin hệ thống, dòng ngày.
     public partial class MessageTemplateSelector : DataTemplateSelector
     {
         public DataTemplate? Sent { get; set; }

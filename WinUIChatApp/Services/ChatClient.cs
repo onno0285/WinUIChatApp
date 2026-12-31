@@ -16,7 +16,6 @@ namespace WinUIChatApp.Services
         private SocketIO? _socket;
         private DispatcherQueue? _ui;
         private CancellationTokenSource? _life;
-        // Bản sao tin nhắn trên máy (SQLite), null nếu không mở được file
         private ChatDb? _db;
         public ChatDb? Db => _db;
 
@@ -30,15 +29,12 @@ namespace WinUIChatApp.Services
         public List<GroupInfo> Groups { get; private set; } = new();
         public List<InviteInfo> Invites { get; private set; } = new();
 
-        // Tin nhắn theo từng cuộc trò chuyện (khoá roomKey), sắp theo id tăng dần
         private readonly Dictionary<string, List<ChatMessage>> _rooms = new();
         private readonly Dictionary<long, ChatMessage> _byId = new();
         // Mốc đồng bộ: id tin lớn nhất và thời điểm sửa / thu hồi mới nhất máy này đã có
         private long _lastId;
         private long _lastUpdate;
-        // Tin mình gửi mà server chưa lưu: đang gửi, chờ có mạng, hoặc gửi lỗi
         private readonly List<PendingSend> _pending = new();
-        // Quá thời gian này mà server chưa gửi lại tin thì coi là gửi lỗi
         private const int SendTimeoutMs = 15000;
 
         private sealed class PendingSend
@@ -46,21 +42,16 @@ namespace WinUIChatApp.Services
             public required ChatMessage Message { get; init; }
             public required ChatTarget Target { get; init; }
             public required Dictionary<string, object> Payload { get; init; }
-            // Ảnh / video / tệp chưa tải lên server: giữ nội dung để gửi lại
             public byte[]? Data { get; set; }
             public string LocalName { get; init; } = "";
             public bool Uploaded { get; set; }
-            // Mỗi lần gửi (lại) tăng lên, để bỏ qua bộ đếm giờ của lần gửi trước
             public int Attempt { get; set; }
             public bool Sending { get; set; }
         }
 
-        // SỰ KIỆN CHO GIAO DIỆN
         public event Action<ChatMessage>? MessageAdded;
         public event Action<ChatMessage>? MessageUpdated;
-        // Tin chưa gửi được: vừa thêm, đổi trạng thái, hoặc bị bỏ (đã gửi xong / người dùng xoá).
         public event Action<ChatMessage>? PendingChanged;
-        // Danh sách người dùng / nhóm / lời mời / ảnh đại diện của mình thay đổi.
         public event Action? DataChanged;
         public event Action<string, string, bool>? Typing;     // roomKey, from, typing
         public event Action<string, string, long>? ReadUpdate; // roomKey, username, lastId
@@ -68,8 +59,6 @@ namespace WinUIChatApp.Services
         public event Action<string>? AuthError;
 
         private ChatClient() { }
-
-        // KẾT NỐI
 
         public void Start(string serverUrl, string username, string token, DispatcherQueue ui)
         {
@@ -80,7 +69,6 @@ namespace WinUIChatApp.Services
             _ui = ui;
             _life = new CancellationTokenSource();
 
-            // Mở bản sao trên máy: hiện ngay tin cũ, danh sách bạn bè / nhóm kể cả khi chưa kết nối được
             try
             {
                 _db = new ChatDb(serverUrl, username);
@@ -95,14 +83,11 @@ namespace WinUIChatApp.Services
             var s = new SocketIO(new Uri(serverUrl), new SocketIOOptions
             {
                 Transport = TransportProtocol.WebSocket,
-                // Tự kết nối lại bằng ConnectLoopAsync bên dưới; để thư viện cũng tự kết nối lại
-                // thì hai bên tranh nhau, kết nối liên tục bị ngắt
-                Reconnection = false,
+                Reconnection = false, // đừng đổi Reconnection thành true.
                 ConnectionTimeout = TimeSpan.FromSeconds(8),
             });
             _socket = s;
 
-            // Gửi "hello" mỗi lần kết nối (kể cả tự kết nối lại) để nhận tin bị lỡ
             s.OnConnected += (_, _) =>
             {
                 _ = s.EmitAsync("hello", new object[]
@@ -120,10 +105,8 @@ namespace WinUIChatApp.Services
                 Ui(() =>
                 {
                     ConnectionChanged?.Invoke(false);
-                    // "Đang gửi..." thành "Đang chờ kết nối..."
                     foreach (var p in _pending) p.Message.Refresh();
                 });
-                // Mất kết nối ngoài ý muốn: thử kết nối lại
                 if (reason != "io client disconnect") _ = ConnectLoopAsync(s, _life.Token, 2000);
             };
 
@@ -138,7 +121,6 @@ namespace WinUIChatApp.Services
                     var msg = AddMessage(m, isHistory: false);
                     if (msg != null) touched.Add(msg.RoomKey);
                 }
-                // Cuộc trò chuyện chưa có mốc đã đọc trên máy này: coi như đã đọc hết
                 foreach (var key in touched)
                 {
                     if (AppSettings.LastRead(Username, key) == null && _rooms.TryGetValue(key, out var list) && list.Count > 0)
@@ -162,7 +144,6 @@ namespace WinUIChatApp.Services
             {
                 Invites = e.ValueKind == JsonValueKind.Array ? e.EnumerateArray().Select(InviteInfo.Parse).ToList() : new();
                 SaveSnapshot("invites", e);
-                // Nút Tham gia / Từ chối trong tin mời vào nhóm cần cập nhật lại
                 foreach (var list in _rooms.Values)
                     foreach (var m in list.Where(m => m.IsInvite)) m.Refresh();
                 DataChanged?.Invoke();
@@ -175,14 +156,11 @@ namespace WinUIChatApp.Services
             });
             On(s, "typing", e => Typing?.Invoke(e.Str("roomKey"), e.Str("from"), e.Bool("typing")));
             On(s, "read_update", e => ReadUpdate?.Invoke(e.Str("roomKey"), e.Str("username"), e.Long("lastId")));
-            // Server không nhận phiên đăng nhập (vd. đã xoá dữ liệu server): quay về màn hình đăng nhập
             On(s, "auth_error", e => AuthError?.Invoke(e.Str("error", "Phiên đăng nhập không hợp lệ, vui lòng đăng nhập lại")));
 
             _ = ConnectLoopAsync(s, _life.Token, 0);
         }
 
-        // Đọc bản sao trên máy lúc mở app: tin nhắn, tin chưa gửi được, người dùng / nhóm / lời mời.
-        // Mốc đồng bộ (_lastId, _lastUpdate) lấy theo tin đã có, nên server chỉ gửi bù phần còn thiếu.
         private void LoadCache()
         {
             if (_db == null) return;
@@ -219,7 +197,7 @@ namespace WinUIChatApp.Services
                 }
                 catch
                 {
-                    _db.DeletePending(row.ClientId); // dữ liệu hỏng: bỏ
+                    _db.DeletePending(row.ClientId);
                 }
             }
         }
@@ -229,7 +207,6 @@ namespace WinUIChatApp.Services
             if (e.ValueKind is JsonValueKind.Array or JsonValueKind.Object) _db?.SaveSnapshot(name, e);
         }
 
-        // Ghi tin chưa gửi được xuống máy, để tắt app mở lại vẫn còn (và tự gửi khi có mạng).
         private void SavePending(PendingSend p)
         {
             if (_db == null) return;
@@ -247,10 +224,8 @@ namespace WinUIChatApp.Services
             }
         }
 
-        // Thử kết nối cho tới khi được (server chưa bật, mất mạng...).
         private async Task ConnectLoopAsync(SocketIO s, CancellationToken stop, int firstDelay)
         {
-            // Chỉ một vòng thử kết nối chạy tại một thời điểm
             if (Interlocked.Exchange(ref _connectingFor, s) == s) return;
             try
             {
@@ -279,10 +254,8 @@ namespace WinUIChatApp.Services
             }
         }
 
-        // Socket đang có vòng thử kết nối chạy (đăng nhập lại tạo socket mới thì được chạy vòng mới)
         private SocketIO? _connectingFor;
 
-        // Ngắt kết nối và xoá dữ liệu trong bộ nhớ (khi đăng xuất).
         public void Stop()
         {
             _life?.Cancel();
@@ -339,7 +312,6 @@ namespace WinUIChatApp.Services
             return s.EmitAsync(ev, new[] { payload });
         }
 
-        // Gửi sự kiện có ack của server. Trả về null nếu mất kết nối hoặc quá 10 giây.
         private async Task<JsonElement?> RequestAsync(string ev, object payload)
         {
             var s = _socket;
@@ -362,10 +334,6 @@ namespace WinUIChatApp.Services
             return done == tcs.Task ? tcs.Task.Result : null;
         }
 
-        // TIN NHẮN
-
-        // Thêm tin mới, hoặc cập nhật tin đã có (bị sửa / thu hồi).
-        // save = false khi đọc từ bản sao trên máy (đã có trong SQLite rồi).
         private ChatMessage? AddMessage(JsonElement e, bool isHistory, bool save = true)
         {
             if (e.ValueKind != JsonValueKind.Object) return null;
@@ -383,7 +351,6 @@ namespace WinUIChatApp.Services
 
             var msg = ChatMessage.From(e, Username);
             _byId[id] = msg;
-            // Tin mình gửi đã được server lưu: bỏ bản "đang gửi"
             if (msg.IsMine && msg.ClientId != "")
             {
                 var done = _pending.FirstOrDefault(p => p.Message.ClientId == msg.ClientId);
@@ -400,15 +367,12 @@ namespace WinUIChatApp.Services
                 list = new List<ChatMessage>();
                 _rooms[msg.RoomKey] = list;
             }
-            // Chèn đúng vị trí theo id (tin cũ tải khi cuộn lên nằm ở đầu)
             var index = list.Count;
             while (index > 0 && list[index - 1].Id > id) index--;
             list.Insert(index, msg);
 
             _lastId = Math.Max(_lastId, id);
-            // Tin cũ tải khi cuộn lên không làm thay đổi mốc đồng bộ
             if (!isHistory) _lastUpdate = Math.Max(_lastUpdate, msg.UpdatedAt);
-            // Tin của mình luôn coi là đã đọc
             if (msg.IsMine) AppSettings.SetLastRead(Username, msg.RoomKey, id);
             MessageAdded?.Invoke(msg);
             return msg;
@@ -427,7 +391,6 @@ namespace WinUIChatApp.Services
             return list.Count(m => m.Id > read && !m.IsMine && !m.IsSystem);
         }
 
-        // Tin chưa gửi được của một cuộc trò chuyện (hiện ở cuối đoạn chat).
         public IEnumerable<ChatMessage> PendingOf(string roomKey) =>
             _pending.Where(p => p.Message.RoomKey == roomKey).Select(p => p.Message);
 
@@ -449,8 +412,6 @@ namespace WinUIChatApp.Services
             return IsConnected;
         }
 
-        // Gửi ảnh / video / tệp: tải file lên server rồi gửi tin trỏ tới file đó.
-        // Tải lên lỗi thì tin hiện "Gửi lỗi" để người dùng gửi lại. Trả về false nếu đang mất kết nối.
         public bool SendFile(ChatTarget target, string fileName, byte[] data)
         {
             var clientId = Guid.NewGuid().ToString("N");
@@ -475,7 +436,6 @@ namespace WinUIChatApp.Services
             return IsConnected;
         }
 
-        // Gửi lại một tin bị lỗi.
         public void Resend(ChatMessage m)
         {
             var p = _pending.FirstOrDefault(x => x.Message == m);
@@ -486,7 +446,6 @@ namespace WinUIChatApp.Services
             _ = ProcessAsync(p);
         }
 
-        // Xoá một tin chưa gửi được.
         public void DeletePending(ChatMessage m)
         {
             var p = _pending.FirstOrDefault(x => x.Message == m);
@@ -498,7 +457,6 @@ namespace WinUIChatApp.Services
             PendingChanged?.Invoke(m);
         }
 
-        // Có mạng lại: gửi các tin đang chờ (tin đã báo lỗi thì để người dùng tự bấm gửi lại).
         private void FlushPending()
         {
             foreach (var p in _pending.Where(p => !p.Message.IsFailed && !p.Sending).ToList()) _ = ProcessAsync(p);
@@ -506,7 +464,7 @@ namespace WinUIChatApp.Services
 
         private async Task ProcessAsync(PendingSend p)
         {
-            if (!IsConnected || p.Sending) return; // chờ có mạng (FlushPending)
+            if (!IsConnected || p.Sending) return;
             var attempt = ++p.Attempt;
             p.Sending = true;
             p.Message.Refresh();
@@ -515,7 +473,7 @@ namespace WinUIChatApp.Services
                 if (!p.Uploaded)
                 {
                     var result = await ApiClient.UploadFileAsync(ServerUrl, Token, p.LocalName, p.Data!);
-                    if (attempt != p.Attempt || !_pending.Contains(p)) return; // đã bị xoá
+                    if (attempt != p.Attempt || !_pending.Contains(p)) return;
                     if (!result.Ok)
                     {
                         Fail(p, result.Error);
@@ -531,10 +489,10 @@ namespace WinUIChatApp.Services
                     p.Payload["messageType"] = result.Kind ?? "file";
                     p.Payload["fileName"] = result.FileName ?? "";
                     p.Uploaded = true;
-                    p.Data = null; // đã lên server, không cần giữ nữa
+                    p.Data = null;
                     SavePending(p);
                 }
-                // Server bỏ qua tin trùng clientId nên gửi lại nhiều lần cũng không bị lặp
+                // CẢNH BÁO: gửi lại phải giữ nguyên clientId cũ, tạo mã mới là tin sẽ bị gửi hai lần
                 await Emit("send_message", p.Payload);
             }
             finally
@@ -543,7 +501,6 @@ namespace WinUIChatApp.Services
             }
 
             await Task.Delay(SendTimeoutMs);
-            // Vẫn chưa thấy server gửi lại: báo lỗi (nếu đang mất mạng thì để chờ kết nối lại)
             if (attempt == p.Attempt && _pending.Contains(p) && IsConnected) Fail(p, null);
         }
 
@@ -555,7 +512,6 @@ namespace WinUIChatApp.Services
             if (error != null) UiHelpers.Toast(error);
         }
 
-        // Sửa tin chữ của chính mình. Trả về lỗi hoặc null.
         public async Task<string?> EditMessageAsync(long id, string text)
         {
             var res = await RequestAsync("message_edit", new Dictionary<string, object> { ["id"] = id, ["message"] = text });
@@ -563,7 +519,6 @@ namespace WinUIChatApp.Services
             return res.Value.Bool("ok") ? null : res.Value.Str("error", "Không sửa được tin này");
         }
 
-        // Thu hồi tin của chính mình (mọi người đều thấy "Tin nhắn đã được thu hồi").
         public async Task<string?> RecallMessageAsync(long id)
         {
             var res = await RequestAsync("message_recall", new Dictionary<string, object> { ["id"] = id });
@@ -571,7 +526,6 @@ namespace WinUIChatApp.Services
             return res.Value.Bool("ok") ? null : res.Value.Str("error", "Không thu hồi được tin này");
         }
 
-        // Báo "đang soạn tin" cho người khác trong cuộc trò chuyện.
         public void SendTyping(ChatTarget target, bool typing)
         {
             var p = target.Payload();
@@ -579,7 +533,6 @@ namespace WinUIChatApp.Services
             _ = Emit("typing", p);
         }
 
-        // Đã xem tới tin lastId.
         public void MarkRead(ChatTarget target, long lastId)
         {
             if (lastId <= 0) return;
@@ -589,7 +542,6 @@ namespace WinUIChatApp.Services
             _ = Emit("mark_read", p);
         }
 
-        // Ai đã xem tới đâu trong cuộc trò chuyện.
         public async Task<Dictionary<string, long>?> GetReadsAsync(ChatTarget target)
         {
             var res = await RequestAsync("get_reads", target.Payload());
@@ -610,7 +562,6 @@ namespace WinUIChatApp.Services
             var res = await RequestAsync("load_history", p);
             if (res == null)
             {
-                // Mất kết nối: lấy tin cũ hơn đã lưu trên máy (nếu có)
                 var local = _db?.LoadOlder(target.RoomKey(Username), beforeId, 30) ?? new();
                 var added = 0;
                 foreach (var m in local)
@@ -633,8 +584,6 @@ namespace WinUIChatApp.Services
             return (count, res.Value.Bool("hasMore"));
         }
 
-        // Tìm tin chữ / tệp có chứa query trong cuộc trò chuyện (server trả tối đa 50 tin, mới nhất trước).
-        // Trả về null nếu mất kết nối.
         public async Task<List<ChatMessage>?> SearchMessagesAsync(ChatTarget target, string query)
         {
             var p = target.Payload();
@@ -644,8 +593,6 @@ namespace WinUIChatApp.Services
             return list.EnumerateArray().Select(m => ChatMessage.From(m, Username)).ToList();
         }
 
-        // Ảnh / video / tệp của cuộc trò chuyện, mới nhất trước, từng trang (id < beforeId).
-        // kind: "media", "image", "video" hoặc "file". Mất kết nối thì lấy những gì đã lưu trên máy (Offline = true).
         public async Task<(List<ChatMessage> Items, bool HasMore, bool Offline)> ListMediaAsync(ChatTarget target, string kind, long beforeId, int limit)
         {
             var p = target.Payload();
@@ -668,8 +615,6 @@ namespace WinUIChatApp.Services
             var local = _db?.LoadMedia(target.RoomKey(Username), types, beforeId, limit) ?? new();
             return (local.Select(m => ChatMessage.From(m, Username)).ToList(), local.Count == limit, true);
         }
-
-        // BẠN BÈ, NHÓM
 
         // action: "request" | "cancel" | "accept"
         public bool FriendAction(string target, string action)
@@ -703,7 +648,6 @@ namespace WinUIChatApp.Services
             DataChanged?.Invoke();
         }
 
-        // Số thông báo chưa xử lý: lời mời kết bạn + lời mời vào nhóm còn hạn.
         public int NoticeCount
         {
             get

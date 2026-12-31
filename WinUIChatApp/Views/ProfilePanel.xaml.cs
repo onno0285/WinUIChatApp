@@ -6,7 +6,6 @@ using WinUIChatApp.Services;
 
 namespace WinUIChatApp.Views
 {
-    // Hồ sơ cá nhân: ảnh đại diện, tên tài khoản, đăng xuất (tương ứng ProfileActivity).
     public sealed partial class ProfilePanel : UserControl
     {
         public event Action? LoggedOut;
@@ -25,12 +24,10 @@ namespace WinUIChatApp.Views
             txtServer.Text = Chat.ServerUrl;
             txtStatus.Text = Chat.IsConnected ? "Đang hoạt động" : "Đang kết nối...";
             dotOnline.Visibility = Chat.IsConnected ? Visibility.Visible : Visibility.Collapsed;
-            // Ảnh đại diện của mình lấy từ server
             imgAvatar.DisplayName = Chat.Username;
             imgAvatar.ProfilePicture = AvatarCache.Get(Chat.Username);
         }
 
-        // Chọn ảnh trên máy, thu nhỏ rồi tải lên server để người khác cũng thấy.
         private async void ChangeAvatar_Click(object sender, RoutedEventArgs e)
         {
             var file = await UiHelpers.PickFileAsync(new[] { ".jpg", ".jpeg", ".png" });
@@ -92,7 +89,6 @@ namespace WinUIChatApp.Views
         private async void Logout_Click(object sender, RoutedEventArgs e)
         {
             if (!await UiHelpers.ConfirmAsync(XamlRoot, "Đăng xuất", "Đăng xuất khỏi tài khoản này?", "Đăng xuất")) return;
-            // Ngắt kết nối server và xoá phiên đăng nhập đã lưu
             LoggedOut?.Invoke();
         }
     }

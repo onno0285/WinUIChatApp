@@ -6,7 +6,6 @@ using WinUIChatApp.Services;
 
 namespace WinUIChatApp.Views
 {
-    // Trang Home: danh sách các cuộc trò chuyện (tương ứng HomeActivity).
     public sealed partial class HomePanel : UserControl
     {
         private const string PublicRoomName = "Phòng hoạt động chung";
@@ -14,7 +13,6 @@ namespace WinUIChatApp.Views
         public event Action<ChatTarget, string>? OpenChat;
         public event Action? PinsChanged;
 
-        // Toàn bộ cuộc trò chuyện (chưa lọc theo ô tìm kiếm), dùng cho Shortcut bên trái.
         public List<ConversationItem> AllConversations { get; private set; } = new();
 
         private string? _activeKey;
@@ -29,8 +27,6 @@ namespace WinUIChatApp.Views
 
         private void Search_TextChanged(object sender, TextChangedEventArgs e) => Refresh(_activeKey);
 
-        // Tin của mình hiện "Bạn: ..." thay vì tên mình.
-        // Tin hệ thống (vd. "X đã tham gia nhóm") hiện không kèm tên người gửi.
         private string PreviewOf(ChatMessage? last, string fallback)
         {
             if (last == null) return fallback;
@@ -46,7 +42,6 @@ namespace WinUIChatApp.Views
             var pins = AppSettings.Pinned(me);
             var list = new List<ConversationItem>();
 
-            // 1. Phòng hoạt động chung
             var lastPublic = Chat.LastMessageOf("public");
             list.Add(new ConversationItem
             {
@@ -60,7 +55,6 @@ namespace WinUIChatApp.Views
                 IsPinned = pins.Contains("public"),
             });
 
-            // 2. Các nhóm mình đang ở
             foreach (var g in Chat.Groups)
             {
                 var target = ChatTarget.Group(g.Id);
@@ -79,13 +73,11 @@ namespace WinUIChatApp.Views
                 });
             }
 
-            // 3. Tài khoản khác lấy từ server
             foreach (var u in Chat.Users)
             {
                 var target = ChatTarget.Dm(u.Username);
                 var key = target.RoomKey(me);
                 var last = Chat.LastMessageOf(key);
-                // Chỉ hiện bạn bè và người đã từng nhắn tin với mình
                 if (u.Friendship != "accepted" && last == null) continue;
                 list.Add(new ConversationItem
                 {
@@ -102,7 +94,6 @@ namespace WinUIChatApp.Views
                 });
             }
 
-            // Phòng chung luôn ở đầu, còn lại cuộc trò chuyện có tin mới nhất lên trước
             var sorted = list.Take(1).Concat(list.Skip(1).OrderByDescending(c => c.SortTime)).ToList();
             AllConversations = sorted;
 
@@ -117,7 +108,6 @@ namespace WinUIChatApp.Views
             _updatingSelection = false;
         }
 
-        // Đánh dấu cuộc trò chuyện đang mở ở khung bên phải.
         public void SetActive(string? key)
         {
             _activeKey = key;
@@ -127,7 +117,6 @@ namespace WinUIChatApp.Views
             _updatingSelection = false;
         }
 
-        // Chọn một cuộc trò chuyện (bấm chuột hoặc dùng phím mũi tên): mở ở khung bên phải.
         private void Conversation_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (_updatingSelection || listConversations.SelectedItem is not ConversationItem item) return;
@@ -135,7 +124,6 @@ namespace WinUIChatApp.Views
             OpenChat?.Invoke(item.Target, item.Name);
         }
 
-        // Chuột phải một cuộc trò chuyện để ghim / bỏ ghim lên thanh bên trái.
         private void Item_RightTapped(object sender, RightTappedRoutedEventArgs e)
         {
             if ((sender as FrameworkElement)?.DataContext is not ConversationItem item) return;

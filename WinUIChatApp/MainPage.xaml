@@ -12,13 +12,6 @@
     Loaded="Page_Loaded"
     Unloaded="Page_Unloaded">
 
-    <!--
-        Màn hình chính trên máy tính, chia 3 cột:
-        1. Thanh điều hướng bên trái: ảnh đại diện (mở Hồ sơ), 3 nút Home / Bạn bè / Thông báo,
-           bên dưới là các cuộc trò chuyện đã ghim (thay cho Shortcut ở trang Home bên Android).
-        2. Danh sách của trang đang chọn (home.xml / friends.xml / notice.xml / profile.xml).
-        3. Đoạn chat đang mở (activity_main.xml).
-    -->
     <Grid>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="76" />
@@ -26,7 +19,6 @@
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
 
-        <!-- CỘT 1: THANH ĐIỀU HƯỚNG -->
         <Grid Grid.Column="0" Background="{StaticResource RailBrush}" Padding="0,12,0,12">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
@@ -35,7 +27,6 @@
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
 
-            <!-- Ảnh đại diện của mình: bấm để mở Hồ sơ cá nhân -->
             <Button x:Name="btnProfile" Grid.Row="0" Style="{StaticResource RailButtonStyle}"
                     Width="52" Height="52" CornerRadius="26" Click="Profile_Click"
                     ToolTipService.ToolTip="Hồ sơ cá nhân">
@@ -47,7 +38,6 @@
                 </Grid>
             </Button>
 
-            <!-- 3 nút chuyển trang -->
             <StackPanel Grid.Row="1" Spacing="10" Margin="0,18,0,0">
                 <Button x:Name="btnNavChat" Style="{StaticResource RailButtonStyle}" Click="NavChat_Click"
                         ToolTipService.ToolTip="Đoạn chat">
@@ -61,7 +51,6 @@
                         ToolTipService.ToolTip="Thông báo">
                     <Grid Width="48" Height="48">
                         <FontIcon Glyph="&#xEA8F;" FontSize="20" />
-                        <!-- Chấm đỏ khi có thông báo chưa xử lý -->
                         <Border x:Name="badgeNotice" Visibility="Collapsed" Background="{StaticResource ErrorBrush}"
                                 CornerRadius="9" MinWidth="18" Height="18" Padding="4,0"
                                 HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,6,6,0">
@@ -72,7 +61,6 @@
                 </Button>
             </StackPanel>
 
-            <!-- Shortcut: các cuộc trò chuyện đã ghim -->
             <Grid Grid.Row="2" Margin="0,14,0,0">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
@@ -109,14 +97,12 @@
                 </ScrollViewer>
             </Grid>
 
-            <!-- Tạo nhóm chat -->
             <Button Grid.Row="3" Style="{StaticResource RailButtonStyle}" Background="#D8DADF"
                     Click="CreateGroup_Click" ToolTipService.ToolTip="Tạo nhóm chat">
                 <FontIcon Glyph="&#xE710;" FontSize="18" />
             </Button>
         </Grid>
 
-        <!-- CỘT 2: DANH SÁCH CỦA TRANG ĐANG CHỌN -->
         <Grid Grid.Column="1" Background="{StaticResource PanelBrush}"
               BorderBrush="{StaticResource DividerBrush}" BorderThickness="0,0,1,0">
             <views:HomePanel x:Name="homePanel" />
@@ -125,13 +111,10 @@
             <views:ProfilePanel x:Name="profilePanel" Visibility="Collapsed" />
         </Grid>
 
-        <!-- CỘT 3: ĐOẠN CHAT -->
         <views:ChatView x:Name="chatView" Grid.Column="2" />
 
-        <!-- Xem ảnh / video phủ cả cửa sổ -->
         <views:MediaViewer x:Name="mediaViewer" Grid.ColumnSpan="3" />
 
-        <!-- Thông báo nhanh (thay cho Toast bên Android) -->
         <InfoBar x:Name="toastBar" Grid.ColumnSpan="3" IsOpen="False" IsClosable="True"
                  Severity="Informational" VerticalAlignment="Bottom" HorizontalAlignment="Center"
                  Margin="0,0,0,24" MaxWidth="520" />

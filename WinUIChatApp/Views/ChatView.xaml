@@ -8,7 +8,6 @@
     >
 
     <UserControl.Resources>
-        <!-- Tin của mình: bên phải, bong bóng xanh (item_message_sent.xml) -->
         <DataTemplate x:Key="SentTemplate" x:DataType="models:ChatMessage">
             <StackPanel HorizontalAlignment="Stretch" Padding="80,2,16,2" Spacing="2"
                         Background="{x:Bind HighlightBrush, Mode=OneWay}" RightTapped="Message_RightTapped">
@@ -18,7 +17,6 @@
                     <TextBlock Text="{x:Bind Body, Mode=OneWay}" Foreground="White" TextWrapping="Wrap"
                                IsTextSelectionEnabled="True" FontSize="14" />
                 </Border>
-                <!-- Ảnh: bấm để xem lớn ngay trong app -->
                 <Button Visibility="{x:Bind IsImage, Mode=OneWay}" Click="Attachment_Click" HorizontalAlignment="Right"
                         Padding="0" BorderThickness="0" CornerRadius="14" Background="Transparent"
                         ToolTipService.ToolTip="Xem ảnh">
@@ -37,7 +35,6 @@
             </StackPanel>
         </DataTemplate>
 
-        <!-- Tin người khác: bên trái, kèm ảnh đại diện (item_message_received.xml) -->
         <DataTemplate x:Key="ReceivedTemplate" x:DataType="models:ChatMessage">
             <Grid Padding="16,2,80,2" ColumnSpacing="8" Background="{x:Bind HighlightBrush, Mode=OneWay}"
                   RightTapped="Message_RightTapped">
@@ -56,7 +53,6 @@
                         <StackPanel Spacing="8">
                             <TextBlock Text="{x:Bind Body, Mode=OneWay}" Foreground="{StaticResource TextPrimaryBrush}"
                                        TextWrapping="Wrap" IsTextSelectionEnabled="True" FontSize="14" />
-                            <!-- Lời mời vào nhóm: nút Tham gia / Từ chối -->
                             <StackPanel Orientation="Horizontal" Spacing="8" Visibility="{x:Bind InviteActive, Mode=OneWay}">
                                 <Button Content="Tham gia" Style="{StaticResource AccentButtonStyle}" Click="InviteAccept_Click"
                                         CornerRadius="14" Padding="14,4" />
@@ -81,13 +77,11 @@
             </Grid>
         </DataTemplate>
 
-        <!-- Tin hệ thống, vd. "X đã tham gia nhóm" (item_message_system.xml) -->
         <DataTemplate x:Key="SystemTemplate" x:DataType="models:ChatMessage">
             <TextBlock Text="{x:Bind Body, Mode=OneWay}" FontSize="12" HorizontalAlignment="Center" Margin="24,6"
                        Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" TextAlignment="Center" />
         </DataTemplate>
 
-        <!-- Dòng ngày giữa các tin (bg_date_chip.xml) -->
         <DataTemplate x:Key="DateTemplate" x:DataType="models:DateItem">
             <Border HorizontalAlignment="Center" Margin="0,12,0,6" Padding="12,3" CornerRadius="10" Background="#DFE3E8">
                 <TextBlock Text="{x:Bind Label}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
@@ -102,7 +96,6 @@
     </UserControl.Resources>
 
     <Grid Background="{StaticResource ChatBackgroundBrush}">
-        <!-- Chưa chọn đoạn chat nào -->
         <StackPanel x:Name="emptyState" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10">
             <FontIcon Glyph="&#xE8BD;" FontSize="56" Foreground="{StaticResource BrandBrush}" />
             <TextBlock Text="HelloHAU Chat" FontSize="22" FontWeight="Bold" HorizontalAlignment="Center"
@@ -121,7 +114,6 @@
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
 
-            <!-- HEADER: ẢNH, TÊN, TRẠNG THÁI -->
             <Grid Background="{StaticResource PanelBrush}" Padding="16,10" ColumnSpacing="12"
                   BorderBrush="{StaticResource DividerBrush}" BorderThickness="0,0,0,1">
                 <Grid.ColumnDefinitions>
@@ -143,17 +135,14 @@
                     <TextBlock x:Name="txtChatStatus" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
                 </StackPanel>
                 <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4">
-                    <!-- Tìm tin nhắn trong đoạn chat -->
                     <Button x:Name="btnSearch" Style="{StaticResource IconButtonStyle}" Click="Search_Click"
                             ToolTipService.ToolTip="Tìm tin nhắn (Ctrl+F)">
                         <FontIcon Glyph="&#xE721;" FontSize="18" />
                     </Button>
-                    <!-- Kho ảnh, video và file của đoạn chat: mở trong cửa sổ riêng -->
                     <Button Style="{StaticResource IconButtonStyle}" Click="Gallery_Click"
                             ToolTipService.ToolTip="Ảnh, video và file (mở cửa sổ mới)">
                         <FontIcon Glyph="&#xE8B9;" FontSize="18" />
                     </Button>
-                    <!-- Nhóm: xem thành viên, mời thêm, rời nhóm -->
                     <Button x:Name="btnGroupMenu" Style="{StaticResource IconButtonStyle}" Click="GroupMenu_Click"
                             ToolTipService.ToolTip="Thành viên nhóm" Visibility="Collapsed">
                         <FontIcon Glyph="&#xE716;" FontSize="18" />
@@ -164,7 +153,6 @@
                 </StackPanel>
             </Grid>
 
-            <!-- THANH TÌM TIN NHẮN (LAYOUTSEARCH BÊN ANDROID) -->
             <Grid x:Name="layoutSearch" Grid.Row="1" Visibility="Collapsed" Background="{StaticResource PanelBrush}"
                   Padding="16,8" ColumnSpacing="8" BorderBrush="{StaticResource DividerBrush}" BorderThickness="0,0,0,1">
                 <Grid.ColumnDefinitions>
@@ -182,12 +170,10 @@
                 </Button>
             </Grid>
 
-            <!-- DANH SÁCH TIN NHẮN -->
             <Grid Grid.Row="2">
                 <ListView x:Name="listMessages" SelectionMode="None" IsItemClickEnabled="False"
                           ItemTemplateSelector="{StaticResource MessageSelector}" Padding="0,8,0,8"
                           Loaded="ListMessages_Loaded">
-                    <!-- Không chạy hiệu ứng mờ dần khi đổi đoạn chat -->
                     <ListView.ItemContainerTransitions>
                         <TransitionCollection />
                     </ListView.ItemContainerTransitions>
@@ -218,7 +204,6 @@
                                Foreground="{StaticResource TextSecondaryBrush}" />
                 </StackPanel>
 
-                <!-- Kết quả tìm kiếm (bottom_sheet_search bên Android): bấm để nhảy tới tin -->
                 <Border x:Name="searchResults" Visibility="Collapsed" VerticalAlignment="Top" Margin="16,8,16,0"
                         Background="White" CornerRadius="12" BorderBrush="{StaticResource DividerBrush}" BorderThickness="1"
                         MaxHeight="380">
@@ -249,7 +234,6 @@
                     </Grid>
                 </Border>
 
-                <!-- Nút cuộn xuống cuối -->
                 <Button x:Name="btnScrollDown" Visibility="Collapsed" Click="ScrollDown_Click"
                         HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,20,12"
                         Width="40" Height="40" CornerRadius="20" Padding="0" Background="White"
@@ -258,14 +242,12 @@
                 </Button>
             </Grid>
 
-            <!-- Đang soạn tin -->
             <StackPanel x:Name="layoutTyping" Grid.Row="3" Orientation="Horizontal" Spacing="6" Margin="20,0,0,6"
                         Visibility="Collapsed">
                 <ProgressRing IsActive="True" Width="14" Height="14" />
                 <TextBlock x:Name="txtTyping" FontSize="12" FontStyle="Italic" Foreground="{StaticResource TextSecondaryBrush}" />
             </StackPanel>
 
-            <!-- Thanh "Đang sửa tin nhắn" -->
             <Grid x:Name="layoutEditBar" Grid.Row="4" Visibility="Collapsed" Background="{StaticResource BrandSoftBrush}"
                   Padding="16,6" ColumnSpacing="10">
                 <Grid.ColumnDefinitions>
@@ -285,7 +267,6 @@
                 </Button>
             </Grid>
 
-            <!-- Ô NHẬP TIN -->
             <Grid Grid.Row="5" Background="{StaticResource PanelBrush}" Padding="12,10" ColumnSpacing="8"
                   BorderBrush="{StaticResource DividerBrush}" BorderThickness="0,1,0,0">
                 <Grid.ColumnDefinitions>
@@ -293,7 +274,6 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <!-- Nút đính kèm: Ảnh / Video / Tệp -->
                 <Button Style="{StaticResource IconButtonStyle}" ToolTipService.ToolTip="Gửi ảnh, video, tệp"
                         VerticalAlignment="Bottom">
                     <FontIcon Glyph="&#xE723;" FontSize="18" />

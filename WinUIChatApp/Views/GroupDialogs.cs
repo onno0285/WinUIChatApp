@@ -5,10 +5,8 @@ using WinUIChatApp.Services;
 
 namespace WinUIChatApp.Views
 {
-    // Hộp thoại tạo nhóm và mời thêm thành viên (tương ứng CreateGroupActivity).
     public static class GroupDialogs
     {
-        // Tạo nhóm mới. Trả về id nhóm, hoặc 0 nếu huỷ / lỗi.
         public static async Task<long> CreateGroupAsync(XamlRoot root)
         {
             var chat = ChatClient.Instance;
@@ -50,7 +48,6 @@ namespace WinUIChatApp.Views
             return res.Value.Long("groupId");
         }
 
-        // Mời thêm bạn bè chưa ở trong nhóm.
         public static async Task InviteAsync(XamlRoot root, long groupId)
         {
             var chat = ChatClient.Instance;

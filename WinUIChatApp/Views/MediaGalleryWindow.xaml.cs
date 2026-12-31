@@ -10,11 +10,6 @@ using WinUIChatApp.Services;
 
 namespace WinUIChatApp.Views
 {
-    // Cửa sổ "Ảnh, video và file" của một đoạn chat (ChatFilesSheet bên Android).
-    // - File phương tiện: ảnh, GIF, video dạng lưới, chia theo tháng, mới nhất trên cùng. Bấm để xem ngay trong cửa sổ này.
-    // - File: các tệp khác (zip, rar, pdf...), tải về thư mục Downloads, mở file, mở thư mục chứa file, xoá khỏi máy.
-    // Dữ liệu lấy từ server theo từng trang (sự kiện list_media); mất kết nối thì lấy từ bản sao SQLite trên máy.
-    // Mỗi đoạn chat chỉ mở một cửa sổ: bấm lần nữa thì đưa cửa sổ đang mở lên trước.
     public sealed partial class MediaGalleryWindow : Window
     {
         private static readonly Dictionary<string, MediaGalleryWindow> OpenWindows = new();
@@ -40,7 +35,6 @@ namespace WinUIChatApp.Views
         private ScrollViewer? _fileScroll;
         private readonly DispatcherQueueTimer _toastTimer;
 
-        // Mở (hoặc đưa lên trước) cửa sổ kho ảnh của một đoạn chat.
         public static void Open(ChatTarget target, string chatName)
         {
             var key = target.RoomKey(ChatClient.Instance.Username);
@@ -55,7 +49,6 @@ namespace WinUIChatApp.Views
             w.Activate();
         }
 
-        // Đóng hết (khi đóng cửa sổ chính hoặc đăng xuất).
         public static void CloseAll()
         {
             foreach (var w in OpenWindows.Values.ToList()) w.Close();
@@ -96,8 +89,6 @@ namespace WinUIChatApp.Views
             Reload();
         }
 
-        // TẢI TỪNG TRANG
-
         private void Reload()
         {
             _generation++;
@@ -121,7 +112,7 @@ namespace WinUIChatApp.Views
 
             var (items, more, offline) = await _chat.ListMediaAsync(
                 _target, files ? "file" : _kind, _beforeId, files ? FilePage : MediaPage);
-            if (generation != _generation) return; // đã đổi mục / đóng cửa sổ
+            if (generation != _generation) return;
 
             _loading = false;
             offlineBar.IsOpen = offline;
@@ -135,7 +126,6 @@ namespace WinUIChatApp.Views
             _hasMore = more && items.Count > 0;
             UpdateLoadingUi();
 
-            // Trang đầu chưa đầy cửa sổ thì tải tiếp luôn
             DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () =>
             {
                 var sv = _filesTab ? _fileScroll : _mediaScroll;
@@ -168,7 +158,6 @@ namespace WinUIChatApp.Views
             group.Add(new FileRow(m));
         }
 
-        // "Tháng 12" (năm nay) hoặc "Tháng 12, 2025".
         private static (int Key, string Label) MonthOf(ChatMessage m)
         {
             var t = m.LocalTime;
@@ -193,7 +182,6 @@ namespace WinUIChatApp.Views
             }
         }
 
-        // Cuộn gần tới cuối thì tải trang tiếp theo.
         private ScrollViewer? HookScroll(DependencyObject list)
         {
             var sv = FindScrollViewer(list);
@@ -218,8 +206,6 @@ namespace WinUIChatApp.Views
             return null;
         }
 
-        // ĐỔI MỤC / BỘ LỌC
-
         private void Tabs_SelectionChanged(SelectorBar sender, SelectorBarSelectionChangedEventArgs args)
         {
             var files = sender.SelectedItem == tabFiles;
@@ -241,14 +227,10 @@ namespace WinUIChatApp.Views
 
         private void Refresh_Click(object sender, RoutedEventArgs e) => Reload();
 
-        // XEM ẢNH / VIDEO
-
         private void Media_ItemClick(object sender, ItemClickEventArgs e)
         {
             if (e.ClickedItem is MediaTile tile) mediaViewer.Show(tile.Message);
         }
-
-        // TỆP: TẢI VỀ / MỞ / XOÁ
 
         private static FileRow? RowOf(object sender) => (sender as FrameworkElement)?.DataContext as FileRow;
 
@@ -267,7 +249,7 @@ namespace WinUIChatApp.Views
             if (RowOf(sender) is not { } row) return;
             if (FileDownloads.SavedPath(row.Message) is not { } path)
             {
-                row.Path = null; // file đã bị xoá / di chuyển bên ngoài app
+                row.Path = null;
                 ShowToast("Không thấy file trên máy, hãy tải lại");
                 return;
             }
@@ -312,28 +294,24 @@ namespace WinUIChatApp.Views
         }
     }
 
-    // Một tháng trong lưới ảnh / video.
     public sealed class MediaGroup : ObservableCollection<MediaTile>
     {
         public int Key { get; init; }
         public string Label { get; init; } = "";
     }
 
-    // Một tháng trong danh sách tệp.
     public sealed class FileGroup : ObservableCollection<FileRow>
     {
         public int Key { get; init; }
         public string Label { get; init; } = "";
     }
 
-    // Một ô trong lưới ảnh / video.
     public sealed class MediaTile
     {
         public MediaTile(ChatMessage m)
         {
             Message = m;
             IsVideo = m.MessageType == "video";
-            // Ảnh nhỏ: giải mã ở 280px cho nhẹ (ô chỉ 136px)
             if (!IsVideo) Thumb = new BitmapImage(new Uri(m.MediaUrl)) { DecodePixelWidth = 280 };
             Tooltip = (m.IsMine ? "Bạn" : m.Sender) + " · " + m.LocalTime.ToString("HH:mm dd/MM/yyyy");
         }
@@ -343,11 +321,9 @@ namespace WinUIChatApp.Views
         public ImageSource? Thumb { get; }
         public string Tooltip { get; }
 
-        // Tên đọc cho trình đọc màn hình
         public override string ToString() => (IsVideo ? "Video · " : "Ảnh · ") + Tooltip;
     }
 
-    // Một dòng trong danh sách tệp.
     public sealed class FileRow : INotifyPropertyChanged
     {
         public event PropertyChangedEventHandler? PropertyChanged;
@@ -371,7 +347,6 @@ namespace WinUIChatApp.Views
         public string Info { get; }
 
         private string? _path;
-        // Đường dẫn đã lưu trên máy (null = chưa tải).
         public string? Path
         {
             get => _path;

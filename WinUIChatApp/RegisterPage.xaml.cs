@@ -6,11 +6,8 @@ using WinUIChatApp.Services;
 
 namespace WinUIChatApp
 {
-    // Màn hình đăng ký (tương ứng RegisterActivity bên Android).
-    // Đăng ký thành công thì quay về màn hình đăng nhập, điền sẵn tên vừa tạo; người dùng tự đăng nhập.
     public sealed partial class RegisterPage : Page
     {
-        // Địa chỉ server đã chuẩn hoá, nhận từ màn hình đăng nhập
         private string _server = "";
 
         public RegisterPage()
@@ -33,7 +30,6 @@ namespace WinUIChatApp
             if (e.Key == Windows.System.VirtualKey.Enter) _ = RegisterAsync();
         }
 
-        // Sửa ô nào thì xoá lỗi đang hiện của ô đó.
         private void Field_Changed(object sender, RoutedEventArgs e)
         {
             if (sender == txtUser) SetError(errUser, null);
@@ -48,7 +44,6 @@ namespace WinUIChatApp
             var pass = txtPass.Password;
             var pass2 = txtPass2.Password;
 
-            // Kiểm tra trên máy trước, báo lỗi ngay dưới ô sai
             var ok = true;
             if (user.Length == 0) ok = SetError(errUser, "Vui lòng nhập tên đăng nhập");
             else if (user.StartsWith('#')) ok = SetError(errUser, "Tên đăng nhập không được bắt đầu bằng #");
@@ -62,17 +57,14 @@ namespace WinUIChatApp
             SetBusy(false);
             if (!result.Ok)
             {
-                // Trùng tên / tên không hợp lệ: báo dưới ô tên. Lỗi khác (mất kết nối...): báo chung
                 if (result.Error != null && result.Error.Contains("Tên")) SetError(errUser, result.Error);
                 else lblStatus.Text = result.Error ?? "Đăng ký thất bại";
                 return;
             }
 
-            // Quay về màn hình đăng nhập, điền sẵn tên vừa đăng ký
             Frame.Navigate(typeof(LoginPage), new LoginPage.Registered(result.Username ?? user));
         }
 
-        // Hiện (hoặc ẩn khi message = null) dòng lỗi dưới một ô. Luôn trả về false cho gọn khi kiểm tra.
         private static bool SetError(TextBlock target, string? message)
         {
             target.Text = message ?? "";

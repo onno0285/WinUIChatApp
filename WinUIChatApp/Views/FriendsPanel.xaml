@@ -29,7 +29,6 @@
         </DataTemplate>
     </UserControl.Resources>
 
-    <!-- Trang Bạn bè (friends.xml): trên là gợi ý kết bạn, dưới là bạn bè -->
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -38,20 +37,17 @@
 
         <StackPanel Padding="16,16,16,10" Spacing="12">
             <TextBlock Text="Danh sách Bạn Bè" Style="{StaticResource PanelTitleStyle}" />
-            <!-- Ô tìm kiếm: lọc danh sách người chưa kết bạn -->
             <TextBox x:Name="txtSearch" Style="{StaticResource SearchBoxStyle}"
                      PlaceholderText="Tìm người để kết bạn..." TextChanged="Search_TextChanged" />
         </StackPanel>
 
         <ScrollViewer Grid.Row="1">
             <StackPanel Padding="0,0,0,16">
-                <!-- List trên: mọi người trên server chưa kết bạn -->
                 <TextBlock Text="Gợi ý" Style="{StaticResource SectionHeaderStyle}" />
                 <ItemsControl x:Name="listStrangers" ItemTemplate="{StaticResource FriendTemplate}" />
                 <TextBlock x:Name="txtStrangersEmpty" Text="Không có ai" Margin="16,4" FontSize="13"
                            Foreground="{StaticResource TextSecondaryBrush}" Visibility="Collapsed" />
 
-                <!-- List dưới: bạn bè đã kết bạn (bấm vào để nhắn tin) -->
                 <TextBlock x:Name="txtFriendsHeader" Text="Bạn bè" Style="{StaticResource SectionHeaderStyle}"
                            Margin="16,18,16,6" />
                 <ListView x:Name="listFriends" ItemTemplate="{StaticResource FriendTemplate}" SelectionMode="None"

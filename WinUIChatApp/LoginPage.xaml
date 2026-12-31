@@ -21,7 +21,6 @@
                            Foreground="{StaticResource TextSecondaryBrush}"
                            HorizontalAlignment="Center" Margin="0,0,0,8"/>
 
-                <!-- Địa chỉ server chat trong mạng LAN, vd. 192.168.110.55:3000 -->
                 <TextBox x:Name="txtServer" Header="Địa chỉ server" PlaceholderText="192.168.110.55:3000"/>
                 <TextBox x:Name="txtUser" Header="Tên đăng nhập" PlaceholderText="Tên đăng nhập"/>
                 <PasswordBox x:Name="txtPass" Header="Mật khẩu" PlaceholderText="Mật khẩu"
@@ -30,13 +29,11 @@
                 <Button x:Name="btnLogin" Content="Đăng nhập" HorizontalAlignment="Stretch" Height="40"
                         Style="{StaticResource AccentButtonStyle}" Click="Login_Click" Margin="0,8,0,0"/>
                 <ProgressRing x:Name="progress" IsActive="False" Width="24" Height="24"/>
-                <!-- Vừa đăng ký xong: dòng xanh "Đăng ký thành công! Vui lòng đăng nhập" -->
                 <TextBlock x:Name="lblSuccess" Foreground="{StaticResource OnlineBrush}" TextWrapping="Wrap"
                            HorizontalAlignment="Center" TextAlignment="Center" Visibility="Collapsed"/>
                 <TextBlock x:Name="lblStatus" Foreground="{StaticResource ErrorBrush}" TextWrapping="Wrap"
                            HorizontalAlignment="Center" TextAlignment="Center"/>
 
-                <!-- Chuyển sang màn hình đăng ký riêng (giống tvToRegister bên Android) -->
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                     <TextBlock Text="Bạn chưa có tài khoản? " VerticalAlignment="Center"
                                Foreground="{StaticResource TextSecondaryBrush}"/>

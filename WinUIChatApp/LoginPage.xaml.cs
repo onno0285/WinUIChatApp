@@ -6,11 +6,8 @@ using WinUIChatApp.Services;
 
 namespace WinUIChatApp
 {
-    // Màn hình đăng nhập (tương ứng LoginActivity bên Android). Đăng ký là màn hình riêng (RegisterPage).
-    // Đã đăng nhập từ trước thì vào thẳng màn hình chính.
     public sealed partial class LoginPage : Page
     {
-        // Tham số khi quay về từ màn hình đăng ký: tên tài khoản vừa tạo.
         public sealed record Registered(string Username);
 
         private Registered? _registered;
@@ -31,7 +28,6 @@ namespace WinUIChatApp
             txtServer.Text = AppSettings.ServerUrl;
             txtUser.Text = AppSettings.SavedUsername ?? "";
 
-            // Vừa đăng ký xong: điền sẵn tên, báo thành công, người dùng nhập mật khẩu để đăng nhập
             if (_registered != null)
             {
                 txtUser.Text = _registered.Username;
@@ -41,7 +37,6 @@ namespace WinUIChatApp
                 return;
             }
 
-            // Đã có phiên đăng nhập lưu trên máy: vào thẳng màn hình chính
             if (AppSettings.SavedUsername != null && AppSettings.SavedToken != null)
             {
                 Frame.Navigate(typeof(MainPage));
@@ -55,7 +50,6 @@ namespace WinUIChatApp
             if (e.Key == Windows.System.VirtualKey.Enter) _ = LoginAsync();
         }
 
-        // "Đăng ký ngay": mở màn hình đăng ký, dùng địa chỉ server đang nhập ở đây.
         private void ToRegister_Click(object sender, RoutedEventArgs e)
         {
             var server = AppSettings.NormalizeServerUrl(txtServer.Text);

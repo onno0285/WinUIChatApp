@@ -9,18 +9,15 @@ using WinUIChatApp.Services;
 
 namespace WinUIChatApp.Views
 {
-    // Xem ảnh (phóng to, kéo) và phát video ngay trong app, kèm nút tải về.
     public sealed partial class MediaViewer : UserControl
     {
         private ChatMessage? _message;
 
-        // Nơi hiện dòng thông báo "Đang tải về..." (mặc định ở cửa sổ chính; cửa sổ kho ảnh dùng thanh của nó).
         public Action<string> ShowToast { get; set; } = UiHelpers.Toast;
 
         public MediaViewer()
         {
             InitializeComponent();
-            // Ảnh vừa khung khi chưa phóng to
             imageScroll.SizeChanged += (_, _) => FitImage();
         }
 
@@ -88,7 +85,6 @@ namespace WinUIChatApp.Views
         private void ZoomIn_Click(object sender, RoutedEventArgs e) => Zoom(1.5f);
         private void ZoomOut_Click(object sender, RoutedEventArgs e) => Zoom(1 / 1.5f);
 
-        // Nhấn đúp: phóng to gấp đôi, nhấn đúp lần nữa thì về vừa khung.
         private void Image_DoubleTapped(object sender, DoubleTappedRoutedEventArgs e)
         {
             if (imageScroll.ZoomFactor > 1.01f) imageScroll.ChangeView(0, 0, 1);

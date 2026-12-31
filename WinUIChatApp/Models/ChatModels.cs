@@ -5,7 +5,6 @@ using WinUIChatApp.Services;
 
 namespace WinUIChatApp.Models
 {
-    // Một tài khoản khác trên server, kèm trạng thái kết bạn nhìn từ phía mình.
     public class UserInfo
     {
         public string Username { get; set; } = "";
@@ -25,7 +24,6 @@ namespace WinUIChatApp.Models
         };
     }
 
-    // Nhóm mình đang ở, kèm thành viên.
     public class GroupInfo
     {
         public long Id { get; set; }
@@ -44,7 +42,6 @@ namespace WinUIChatApp.Models
         };
     }
 
-    // Lời mời vào nhóm còn hạn của mình.
     public class InviteInfo
     {
         public long Id { get; set; }
@@ -65,8 +62,6 @@ namespace WinUIChatApp.Models
         };
     }
 
-    // Cuộc trò chuyện đang mở: phòng chung, tin riêng với một người, hoặc một nhóm.
-    // Dùng để tạo payload { roomType, target, groupId } gửi lên server.
     public record ChatTarget(string RoomType, string Target = "", long GroupId = 0)
     {
         public static readonly ChatTarget Public = new("public");
@@ -99,7 +94,6 @@ namespace WinUIChatApp.Models
         };
     }
 
-    // Một tin nhắn nhận từ server (xem toClientMessage trong server.js).
     public class ChatMessage : INotifyPropertyChanged
     {
         public event PropertyChangedEventHandler? PropertyChanged;
@@ -119,7 +113,6 @@ namespace WinUIChatApp.Models
         public bool Recalled { get; private set; }
         public long UpdatedAt { get; private set; }
 
-        // Tin của chính mình (hiện bên phải).
         public bool IsMine { get; private set; }
         public string RoomKey { get; private set; } = "public";
 
@@ -151,7 +144,6 @@ namespace WinUIChatApp.Models
             return m;
         }
 
-        // Cập nhật từ dữ liệu server (tin vừa bị sửa / thu hồi).
         public void Apply(JsonElement o, string me)
         {
             Id = o.Long("id");
@@ -174,8 +166,6 @@ namespace WinUIChatApp.Models
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(string.Empty));
         }
 
-        // THUỘC TÍNH DÙNG ĐỂ HIỂN THỊ
-
         public bool IsSystem => MessageType == "system";
         public bool IsImage => !Recalled && MessageType == "image" && FileName != "";
         public bool IsAttachment => !Recalled && (MessageType == "video" || MessageType == "file") && FileName != "";
@@ -183,7 +173,6 @@ namespace WinUIChatApp.Models
 
         public string Body => Recalled ? "Tin nhắn đã được thu hồi" : Text;
 
-        // Nội dung xem trước của tin: ảnh / video / tệp / tin đã thu hồi.
         public string Preview
         {
             get
@@ -219,8 +208,6 @@ namespace WinUIChatApp.Models
             : IsPending ? (ChatClient.Instance.IsConnected ? "Đang gửi..." : "Đang chờ kết nối...")
             : LocalTime.ToString("HH:mm") + (Edited && !Recalled ? " · đã sửa" : "");
 
-        // TIN CHƯA GỬI ĐƯỢC
-
         private bool _isPending;
         private bool _isFailed;
         public bool IsPending
@@ -236,8 +223,6 @@ namespace WinUIChatApp.Models
         public double BubbleOpacity => IsPending && !IsFailed ? 0.6 : 1.0;
         public Brush TimeBrush => (Brush)Microsoft.UI.Xaml.Application.Current.Resources[IsFailed ? "ErrorBrush" : "TextSecondaryBrush"];
 
-        // LÀM NỔI TIN KHI BẤM VÀO KẾT QUẢ TÌM KIẾM
-
         private bool _highlighted;
         public bool Highlighted
         {
@@ -252,23 +237,19 @@ namespace WinUIChatApp.Models
             ? (Brush)Microsoft.UI.Xaml.Application.Current.Resources["BrandSoftBrush"]
             : new SolidColorBrush(Microsoft.UI.Colors.Transparent);
 
-        // Dùng trong danh sách kết quả tìm kiếm.
         public string SearchSender => IsMine ? "Bạn" : Sender;
         public string SearchTime => LocalTime.ToString("HH:mm dd/MM/yyyy");
 
-        // Tin trong nhóm / phòng chung: hiện tên người gửi phía trên.
         public bool ShowSenderName => !IsMine && RoomType != "dm";
 
         public ImageSource? SenderAvatar => AvatarCache.Get(Sender);
         public string SenderInitial => Sender;
 
-        // Lời mời vào nhóm trong tin riêng, kèm nút Tham gia / Từ chối.
         public bool IsInvite => MessageType == "group_invite";
         public long InviteId => long.TryParse(FileName, out var v) ? v : 0;
         public bool InviteActive => IsInvite && !IsMine && ChatClient.Instance.Invites.Any(i => i.Id == InviteId);
 
         private string _status = "";
-        // "Đã gửi" / "Đã xem" dưới tin cuối cùng của mình.
         public string Status
         {
             get => _status;
@@ -285,13 +266,11 @@ namespace WinUIChatApp.Models
         public void Refresh() => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(string.Empty));
     }
 
-    // Dòng ngày ("Hôm nay", "Hôm qua", "12/12/2026") giữa các tin.
     public class DateItem
     {
         public string Label { get; set; } = "";
     }
 
-    // Một dòng trong danh sách trò chuyện ở trang Home.
     public class ConversationItem
     {
         public ChatTarget Target { get; set; } = ChatTarget.Public;
@@ -304,7 +283,6 @@ namespace WinUIChatApp.Models
         public long SortTime { get; set; }
         public bool IsPinned { get; set; }
         public ImageSource? Avatar { get; set; }
-        // Phòng chung / nhóm không có ảnh: hiện biểu tượng nhóm.
         public bool IsGroupLike => !Target.IsDm;
         public bool HasUnread => Unread > 0;
         public string UnreadText => Unread > 99 ? "99+" : Unread.ToString();
@@ -312,7 +290,6 @@ namespace WinUIChatApp.Models
         public override string ToString() => Name;
     }
 
-    // Một người trong trang Bạn bè.
     public class FriendItem
     {
         public string Name { get; set; } = "";
@@ -332,7 +309,6 @@ namespace WinUIChatApp.Models
         public override string ToString() => Name;
     }
 
-    // Thông báo: lời mời kết bạn hoặc lời mời vào nhóm.
     public class NoticeItem
     {
         public string Text { get; set; } = "";
@@ -345,7 +321,6 @@ namespace WinUIChatApp.Models
         public InviteInfo? Invite { get; set; }
     }
 
-    // Đọc JSON an toàn khi trường bị thiếu hoặc sai kiểu.
     public static class JsonExt
     {
         public static string Str(this JsonElement o, string name, string fallback = "")

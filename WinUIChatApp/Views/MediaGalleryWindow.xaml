@@ -1,6 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Kho ảnh, video và file của một đoạn chat (ChatFilesSheet bên Android).
-     Là một cửa sổ Windows riêng, không phủ lên cửa sổ chat: kéo sang màn hình khác, thu nhỏ, đóng độc lập. -->
 <Window
     x:Class="WinUIChatApp.Views.MediaGalleryWindow"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -21,7 +19,6 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <!-- TIÊU ĐỀ: TÊN ĐOẠN CHAT + NÚT TẢI LẠI -->
         <Grid Background="{StaticResource PanelBrush}" Padding="20,14,12,6" ColumnSpacing="8">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
@@ -39,7 +36,6 @@
             </Button>
         </Grid>
 
-        <!-- HAI MỤC: FILE PHƯƠNG TIỆN / FILE, KÈM BỘ LỌC ẢNH / VIDEO -->
         <Grid Grid.Row="1" Background="{StaticResource PanelBrush}" Padding="12,0,16,4" ColumnSpacing="8"
               BorderBrush="{StaticResource DividerBrush}" BorderThickness="0,0,0,1">
             <Grid.ColumnDefinitions>
@@ -66,11 +62,9 @@
             </ComboBox>
         </Grid>
 
-        <!-- Mất kết nối: chỉ hiện những gì đã lưu trên máy -->
         <InfoBar x:Name="offlineBar" Grid.Row="2" Severity="Warning" IsClosable="False" Margin="12,8,12,0"
                  Message="Đang mất kết nối server: chỉ hiện các file đã có trên máy" />
 
-        <!-- LƯỚI ẢNH / VIDEO, CHIA THEO THÁNG, MỚI NHẤT TRÊN CÙNG -->
         <GridView x:Name="gridMedia" Grid.Row="3" Padding="16,8,16,16" SelectionMode="None"
                   IsItemClickEnabled="True" ItemClick="Media_ItemClick"
                   ItemsSource="{Binding Source={StaticResource MediaSource}}">
@@ -90,7 +84,6 @@
                           ToolTipService.ToolTip="{x:Bind Tooltip}">
                         <FontIcon Glyph="&#xEB9F;" FontSize="28" Foreground="#9AA4B1" />
                         <Image Source="{x:Bind Thumb}" Stretch="UniformToFill" />
-                        <!-- Video: lớp mờ + nút phát -->
                         <Grid Visibility="{x:Bind IsVideo}" Background="#802B2F36">
                             <Border Width="44" Height="44" CornerRadius="22" Background="#CC000000">
                                 <FontIcon Glyph="&#xE768;" FontSize="18" Foreground="White" />
@@ -103,7 +96,6 @@
             </GridView.ItemTemplate>
         </GridView>
 
-        <!-- DANH SÁCH TỆP (ZIP, PDF, DOCX...): TẢI VỀ, MỞ, MỞ THƯ MỤC, XOÁ KHỎI MÁY -->
         <ListView x:Name="listFiles" Grid.Row="3" Padding="12,8,12,16" SelectionMode="None" Visibility="Collapsed"
                   ItemsSource="{Binding Source={StaticResource FileSource}}">
             <ListView.GroupStyle>
@@ -131,7 +123,6 @@
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <!-- Ô đuôi file: PDF, ZIP, DOCX... -->
                         <Border Width="46" Height="46" CornerRadius="8" Background="{StaticResource BrandSoftBrush}">
                             <TextBlock Text="{x:Bind Ext}" FontSize="12" FontWeight="Bold"
                                        Foreground="{StaticResource BrandBrush}"
@@ -145,11 +136,9 @@
                                        Foreground="{StaticResource OnlineBrush}" Visibility="{x:Bind HasState, Mode=OneWay}" />
                         </StackPanel>
                         <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
-                            <!-- Chưa tải: nút Tải về -->
                             <Button Content="{x:Bind DownloadText, Mode=OneWay}" Click="FileDownload_Click"
                                     Visibility="{x:Bind NotSaved, Mode=OneWay}" IsEnabled="{x:Bind CanDownload, Mode=OneWay}"
                                     Style="{StaticResource AccentButtonStyle}" CornerRadius="14" Padding="14,5" />
-                            <!-- Đã tải: mở file, mở thư mục, xoá khỏi máy -->
                             <Button Style="{StaticResource IconButtonStyle}" Click="FileOpen_Click"
                                     Visibility="{x:Bind Saved, Mode=OneWay}" ToolTipService.ToolTip="Mở file">
                                 <FontIcon Glyph="&#xE8E5;" FontSize="16" />
@@ -168,7 +157,6 @@
             </ListView.ItemTemplate>
         </ListView>
 
-        <!-- Đang tải trang đầu / chưa có gì -->
         <ProgressRing x:Name="progress" Grid.Row="3" Width="36" Height="36" IsActive="False" />
         <StackPanel x:Name="emptyState" Grid.Row="3" Spacing="10" HorizontalAlignment="Center" VerticalAlignment="Center"
                     Visibility="Collapsed">
@@ -176,13 +164,11 @@
             <TextBlock x:Name="txtEmpty" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Center" />
         </StackPanel>
 
-        <!-- Đang tải thêm trang sau -->
         <ProgressBar x:Name="progressMore" Grid.Row="4" IsIndeterminate="True" Visibility="Collapsed" />
 
         <InfoBar x:Name="toastBar" Grid.Row="3" Grid.RowSpan="2" VerticalAlignment="Bottom" Margin="16"
                  Severity="Informational" IsClosable="True" />
 
-        <!-- Xem ảnh / phát video ngay trong cửa sổ này -->
         <views:MediaViewer x:Name="mediaViewer" Grid.RowSpan="5" />
     </Grid>
 </Window>

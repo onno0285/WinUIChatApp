@@ -11,7 +11,6 @@
                 <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
             </ResourceDictionary.MergedDictionaries>
 
-            <!-- Màu chủ đạo, lấy theo colors.xml bên Android (xanh dương như giao diện gốc) -->
             <Color x:Key="BrandColor">#0084FF</Color>
             <SolidColorBrush x:Key="BrandBrush" Color="#0084FF" />
             <SolidColorBrush x:Key="BrandDarkBrush" Color="#0063CC" />
@@ -30,7 +29,6 @@
             <SolidColorBrush x:Key="ErrorBrush" Color="#E53935" />
             <SolidColorBrush x:Key="DividerBrush" Color="#E4E6EB" />
 
-            <!-- Nút tròn trên thanh điều hướng bên trái -->
             <Style x:Key="RailButtonStyle" TargetType="Button">
                 <Setter Property="Width" Value="48" />
                 <Setter Property="Height" Value="48" />
@@ -42,7 +40,6 @@
                 <Setter Property="HorizontalAlignment" Value="Center" />
             </Style>
 
-            <!-- Nút biểu tượng không viền (header, ô nhập tin) -->
             <Style x:Key="IconButtonStyle" TargetType="Button">
                 <Setter Property="Width" Value="40" />
                 <Setter Property="Height" Value="40" />
@@ -53,7 +50,6 @@
                 <Setter Property="Foreground" Value="{StaticResource BrandBrush}" />
             </Style>
 
-            <!-- Dòng báo lỗi nhỏ ngay dưới một ô nhập (màn hình đăng ký) -->
             <Style x:Key="FieldErrorStyle" TargetType="TextBlock">
                 <Setter Property="Foreground" Value="{StaticResource ErrorBrush}" />
                 <Setter Property="FontSize" Value="12" />
@@ -61,7 +57,6 @@
                 <Setter Property="Visibility" Value="Collapsed" />
             </Style>
 
-            <!-- Ô tìm kiếm bo tròn -->
             <Style x:Key="SearchBoxStyle" TargetType="TextBox" BasedOn="{StaticResource DefaultTextBoxStyle}">
                 <Setter Property="CornerRadius" Value="20" />
                 <Setter Property="Height" Value="40" />

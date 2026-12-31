@@ -2,18 +2,14 @@ using WinUIChatApp.Models;
 
 namespace WinUIChatApp.Services
 {
-    // Tải ảnh / video / tệp trong tin nhắn về thư mục Downloads của máy (tương ứng FileDownloads bên Android).
-    // Tệp đã tải trong lần chạy này thì mở lại luôn, không tải lần nữa.
     public static class FileDownloads
     {
         private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromMinutes(5) };
-        // Tên file trên server -> đường dẫn đã lưu trên máy
         private static readonly Dictionary<string, string> Saved = new();
 
         public static string Folder =>
             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
 
-        // Trả về (đường dẫn file đã lưu, lỗi).
         public static async Task<(string? Path, string? Error)> DownloadAsync(ChatMessage m)
         {
             if (m.FileName == "") return (null, "Tin này không có file");
@@ -47,7 +43,6 @@ namespace WinUIChatApp.Services
             }
         }
 
-        // File đã tải về máy trước đó (kể cả ở lần mở app trước), null nếu chưa có hoặc đã bị xoá.
         public static string? SavedPath(ChatMessage m)
         {
             if (m.FileName == "") return null;
@@ -60,7 +55,6 @@ namespace WinUIChatApp.Services
             return File.Exists(path) ? path : null;
         }
 
-        // Xoá file đã tải khỏi máy (file vẫn còn trong đoạn chat, tải lại được). Trả về lỗi hoặc null.
         public static string? Delete(ChatMessage m)
         {
             var path = SavedPath(m);
@@ -77,13 +71,11 @@ namespace WinUIChatApp.Services
             return null;
         }
 
-        // Mở File Explorer tại thư mục chứa file, chọn sẵn file đó.
         public static void OpenFolder(string path)
         {
             System.Diagnostics.Process.Start("explorer.exe", "/select,\"" + path + "\"");
         }
 
-        // Tệp: dùng tên gốc người gửi đặt. Ảnh / video: tên file trên server.
         private static string SuggestedName(ChatMessage m)
         {
             var name = m.MessageType == "file" && m.Text != "" ? m.Text : "HelloHAU_" + m.FileName;
@@ -92,7 +84,6 @@ namespace WinUIChatApp.Services
             return name;
         }
 
-        // Trùng tên thì thêm (1), (2)... như Windows.
         private static string UniquePath(string name)
         {
             var path = Path.Combine(Folder, name);

@@ -7,6 +7,7 @@ namespace WinUIChatApp.Services
     // File nằm ở %LOCALAPPDATA%\HelloHAU\settings.json.
     public static class AppSettings
     {
+        // CẢNH BÁO: đây là IP của máy chạy servertrong mạng LAN, không phải IP public. Nếu muốn truy cập từ mạng ngoài, cần dùng IP public hoặc tên miền.
         public const string DefaultServerUrl = "http://192.168.110.55:3000";
 
         private static readonly string Folder =
@@ -71,12 +72,9 @@ namespace WinUIChatApp.Services
             if (text.Length == 0) return null;
             if (!text.StartsWith("http://") && !text.StartsWith("https://")) text = "http://" + text;
             if (!Uri.TryCreate(text, UriKind.Absolute, out var uri) || string.IsNullOrEmpty(uri.Host)) return null;
-            // Không ghi cổng thì dùng cổng mặc định của server (3000)
             var port = uri.IsDefaultPort ? 3000 : uri.Port;
             return $"{uri.Scheme}://{uri.Host}:{port}";
         }
-
-        // PHIÊN ĐĂNG NHẬP
 
         public static string? SavedUsername => Get("username");
         public static string? SavedToken => Get("token");
@@ -93,8 +91,6 @@ namespace WinUIChatApp.Services
             Set("token", null);
         }
 
-        // SHORTCUT: CÁC CUỘC TRÒ CHUYỆN ĐÃ GHIM LÊN THANH BÊN TRÁI
-
         private static string PinKey(string me) => $"pins_{ServerUrl}_{me}";
 
         public static List<string> Pinned(string me) =>
@@ -109,8 +105,6 @@ namespace WinUIChatApp.Services
             if (pinned) list.Add(key);
             Set(PinKey(me), string.Join('\n', list));
         }
-
-        // MỐC ĐÃ ĐỌC CỦA TỪNG CUỘC TRÒ CHUYỆN (ĐỂ ĐẾM TIN CHƯA ĐỌC)
 
         public static long? LastRead(string me, string roomKey) =>
             long.TryParse(Get($"read_{ServerUrl}_{me}_{roomKey}"), out var v) ? v : null;

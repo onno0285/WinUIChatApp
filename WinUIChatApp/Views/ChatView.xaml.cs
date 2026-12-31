@@ -13,8 +13,6 @@ using WinUIChatApp.Services;
 
 namespace WinUIChatApp.Views
 {
-    // Đoạn chat đang mở (tương ứng MainActivity / activity_main.xml):
-    // danh sách tin, gửi chữ / ảnh / video / tệp, sửa và thu hồi tin, đang soạn tin, đã xem, tải tin cũ.
     public sealed partial class ChatView : UserControl
     {
         private const long TypingTimeoutMs = 6000;
@@ -27,13 +25,9 @@ namespace WinUIChatApp.Views
         };
         private const long MaxUploadBytes = 50L * 1024 * 1024;
 
-        // Người dùng bấm đóng đoạn chat.
         public event Action? Closed;
-        // Vừa đánh dấu đã đọc (để cập nhật số tin chưa đọc ở danh sách).
         public event Action? RoomRead;
-        // Đoạn chat vừa mở (vd. sau khi bấm Tham gia nhóm trong tin mời).
         public event Action<ChatTarget, string>? Opened;
-        // Bấm vào ảnh / video: MainPage mở khung xem phủ cả cửa sổ.
         public event Action<ChatMessage>? MediaRequested;
 
         private ChatTarget? _target;
@@ -42,19 +36,15 @@ namespace WinUIChatApp.Views
         private ScrollViewer? _scroll;
         private bool _hasMore = true;
         private bool _loadingOlder;
-        // Đang ở cuối đoạn chat: ảnh tải xong (làm tin cao lên) thì cuộn tiếp xuống cuối
         private bool _stickToBottom = true;
-        // Số lần còn được cuộn tiếp khi đang tự cuộn xuống cuối
         private int _autoScrollTries;
 
-        // Người đang soạn tin: tên -> thời điểm nhận "typing"
         private readonly Dictionary<string, long> _typingUsers = new();
         private bool _typingSent;
         private long _lastTypingSentAt;
         private readonly Microsoft.UI.Dispatching.DispatcherQueueTimer _stopTyping;
         private readonly Microsoft.UI.Dispatching.DispatcherQueueTimer _ticker;
 
-        // Ai đã xem tới tin nào: username -> lastId
         private Dictionary<string, long> _reads = new();
         private ChatMessage? _statusMessage;
         private ChatMessage? _editing;
@@ -68,13 +58,11 @@ namespace WinUIChatApp.Views
         {
             InitializeComponent();
 
-            // Báo "đang soạn tin" tự tắt sau 4 giây không gõ
             _stopTyping = DispatcherQueue.CreateTimer();
             _stopTyping.Interval = TimeSpan.FromSeconds(4);
             _stopTyping.IsRepeating = false;
             _stopTyping.Tick += (_, _) => SendTypingStopped();
 
-            // Cập nhật "hoạt động X phút trước" và bỏ "đang soạn tin" đã quá lâu
             _ticker = DispatcherQueue.CreateTimer();
             _ticker.Interval = TimeSpan.FromSeconds(2);
             _ticker.Tick += (_, _) =>
@@ -93,7 +81,6 @@ namespace WinUIChatApp.Views
             Chat.ConnectionChanged += OnConnectionChanged;
             Chat.PendingChanged += OnPendingChanged;
 
-            // Ctrl+F: mở ô tìm tin nhắn
             var find = new KeyboardAccelerator { Key = VirtualKey.F, Modifiers = VirtualKeyModifiers.Control };
             find.Invoked += (_, e) =>
             {
@@ -115,8 +102,6 @@ namespace WinUIChatApp.Views
             _ticker.Stop();
             _stopTyping.Stop();
         }
-
-        // MỞ / ĐÓNG ĐOẠN CHAT
 
         public void Open(ChatTarget target, string name)
         {
@@ -148,7 +133,6 @@ namespace WinUIChatApp.Views
             _ticker.Start();
             txtMessage.Focus(FocusState.Programmatic);
 
-            // Máy mới đăng nhập chỉ có ít tin gần nhất: tải thêm tin cũ cho đầy màn hình
             if (Chat.MessagesOf(_roomKey).Count < 20) _ = LoadOlderAsync();
         }
 
@@ -185,7 +169,6 @@ namespace WinUIChatApp.Views
             RefreshHeader();
         }
 
-        // Dòng trạng thái dưới tên: đang hoạt động / hoạt động X phút trước / đang soạn tin / số thành viên.
         public void RefreshHeader()
         {
             var t = _target;
@@ -230,9 +213,6 @@ namespace WinUIChatApp.Views
             if (connected && _target != null) _ = RefreshReadsAsync();
         }
 
-        // DANH SÁCH TIN
-
-        // Tạo các dòng hiển thị, chèn dòng ngày khi sang ngày mới.
         private static List<object> BuildItems(IEnumerable<ChatMessage> messages, DateTime? previousDay = null)
         {
             var result = new List<object>();
@@ -257,13 +237,11 @@ namespace WinUIChatApp.Views
             return d.ToString("dd/MM/yyyy");
         }
 
-        // Tin đã lưu trên server, rồi tới các tin chưa gửi được (luôn nằm cuối).
         private IEnumerable<ChatMessage> AllMessages() => Chat.MessagesOf(_roomKey).Concat(Chat.PendingOf(_roomKey));
 
         private ChatMessage? LastShown => _items.OfType<ChatMessage>().LastOrDefault(m => !m.IsPending);
         private ChatMessage? FirstShown => _items.OfType<ChatMessage>().FirstOrDefault(m => !m.IsPending);
 
-        // Vị trí tin chưa gửi đầu tiên (tin mới từ server được chèn trước nó).
         private int FirstPendingIndex()
         {
             for (var i = 0; i < _items.Count; i++)
@@ -272,14 +250,12 @@ namespace WinUIChatApp.Views
             return _items.Count;
         }
 
-        // Chèn tin vào vị trí index, thêm dòng ngày nếu khác ngày với tin đứng trước.
         private void InsertWithDate(int index, ChatMessage m)
         {
             var before = _items.Take(index).OfType<ChatMessage>().LastOrDefault();
             if (before == null || before.LocalTime.Date != m.LocalTime.Date)
                 _items.Insert(index++, new DateItem { Label = DateLabel(m.LocalTime.Date) });
             _items.Insert(index, m);
-            // Tin đứng sau cùng ngày mà có dòng ngày lặp: bỏ dòng đó
             if (index + 2 < _items.Count && _items[index + 1] is DateItem && _items[index + 2] is ChatMessage next
                 && next.LocalTime.Date == m.LocalTime.Date)
                 _items.RemoveAt(index + 1);
@@ -289,14 +265,12 @@ namespace WinUIChatApp.Views
         {
             if (_target == null || m.RoomKey != _roomKey) return;
             var last = LastShown;
-            // Tin cũ tải khi cuộn lên được LoadOlderAsync chèn lên đầu
             if (last != null && m.Id < last.Id) return;
 
             var nearBottom = IsNearBottom();
             InsertWithDate(FirstPendingIndex(), m);
             UpdateEmpty();
 
-            // Người kia gửi tin thì thôi hiện "đang soạn tin"
             if (_typingUsers.Remove(m.Sender)) UpdateTypingUi();
             if (nearBottom || m.IsMine) ScrollToBottom();
             MarkRead();
@@ -305,19 +279,16 @@ namespace WinUIChatApp.Views
 
         private void OnMessageUpdated(ChatMessage m)
         {
-            // Tin đã hiện trên màn hình tự cập nhật (ChatMessage báo PropertyChanged);
-            // chỉ cần thôi sửa nếu tin đang sửa vừa bị thu hồi
             if (_editing == m && m.Recalled) CancelEdit();
         }
 
-        // Tin chưa gửi: vừa gửi thì hiện ở cuối; gửi xong hoặc bị xoá thì bỏ khỏi danh sách.
         private void OnPendingChanged(ChatMessage m)
         {
             if (_target == null || m.RoomKey != _roomKey) return;
             var index = _items.IndexOf(m);
             if (m.IsPending)
             {
-                if (index >= 0) return; // chỉ đổi trạng thái: tin tự cập nhật
+                if (index >= 0) return;
                 InsertWithDate(_items.Count, m);
                 UpdateEmpty();
                 ScrollToBottom();
@@ -325,7 +296,6 @@ namespace WinUIChatApp.Views
             }
             if (index < 0) return;
             _items.RemoveAt(index);
-            // Dòng ngày không còn tin nào phía sau: bỏ luôn
             if (index > 0 && _items[index - 1] is DateItem && (index == _items.Count || _items[index] is DateItem))
                 _items.RemoveAt(index - 1);
             UpdateEmpty();
@@ -351,7 +321,6 @@ namespace WinUIChatApp.Views
             btnScrollDown.Visibility = _scroll.ScrollableHeight - _scroll.VerticalOffset > 400
                 ? Visibility.Visible : Visibility.Collapsed;
             if (!e.IsIntermediate && _autoScrollTries == 0) _stickToBottom = IsNearBottom();
-            // Cuộn gần lên đầu: tải tin cũ hơn
             if (_scroll.VerticalOffset < 80 && _hasMore && !_loadingOlder && _target != null) _ = LoadOlderAsync();
         }
 
@@ -398,7 +367,6 @@ namespace WinUIChatApp.Views
             if (_stickToBottom) ScrollToBottom();
         }
 
-        // Tải tin cũ hơn tin đầu tiên đang hiện (cuộn lên).
         private async Task LoadOlderAsync()
         {
             var target = _target;
@@ -413,11 +381,10 @@ namespace WinUIChatApp.Views
             if (count < 0)
             {
                 UpdateEmpty();
-                return; // mất kết nối: lần cuộn sau thử lại
+                return;
             }
             _hasMore = hasMore;
 
-            // Các tin mới tải về nằm trước tin đầu tiên đang hiện
             var older = Chat.MessagesOf(_roomKey).Where(m => first == null || m.Id < first.Id).ToList();
             if (first == null)
             {
@@ -428,7 +395,6 @@ namespace WinUIChatApp.Views
             else if (older.Count > 0)
             {
                 var batch = BuildItems(older);
-                // Ngày cuối của phần mới tải trùng ngày đầu đang hiện: bỏ dòng ngày bị lặp
                 if (_items.Count > 0 && _items[0] is DateItem && older[^1].LocalTime.Date == first.LocalTime.Date)
                     _items.RemoveAt(0);
                 for (var i = batch.Count - 1; i >= 0; i--) _items.Insert(0, batch[i]);
@@ -437,9 +403,6 @@ namespace WinUIChatApp.Views
             ApplyStatuses();
         }
 
-        // ĐÃ XEM
-
-        // Đã xem tới tin cuối cùng của cuộc trò chuyện.
         private void MarkRead()
         {
             if (_target == null) return;
@@ -466,7 +429,6 @@ namespace WinUIChatApp.Views
             ApplyStatuses();
         }
 
-        // "Đã gửi" / "Đã xem" dưới tin cuối cùng của mình (phòng chung đông người: không báo).
         private void ApplyStatuses()
         {
             if (_target == null || _target.IsPublic) return;
@@ -484,8 +446,6 @@ namespace WinUIChatApp.Views
                 mine.Status = seen > 0 ? $"Đã xem bởi {seen} người" : "Đã gửi";
             }
         }
-
-        // ĐANG SOẠN TIN
 
         private void OnTyping(string roomKey, string from, bool typing)
         {
@@ -512,8 +472,6 @@ namespace WinUIChatApp.Views
             RefreshHeader();
         }
 
-        // Ô NHẬP TIN
-
         private void Message_TextChanged(object sender, TextChangedEventArgs e)
         {
             if (_editing != null || _target == null) return;
@@ -522,7 +480,6 @@ namespace WinUIChatApp.Views
                 SendTypingStopped();
                 return;
             }
-            // Báo "đang soạn tin" cho người kia, tự tắt sau 4 giây không gõ
             var now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
             if (!_typingSent || now - _lastTypingSentAt > 3000)
             {
@@ -541,7 +498,6 @@ namespace WinUIChatApp.Views
             _typingSent = false;
         }
 
-        // Enter để gửi, Shift+Enter để xuống dòng, Esc để huỷ sửa.
         private void Message_PreviewKeyDown(object sender, KeyRoutedEventArgs e)
         {
             if (e.Key == VirtualKey.Escape && _editing != null)
@@ -575,13 +531,10 @@ namespace WinUIChatApp.Views
             }
 
             SendTypingStopped();
-            // Có mạng thì gửi ngay; khi server lưu xong và gửi lại, tin hiện lên danh sách
             var sentNow = Chat.SendText(target, text);
             txtMessage.Text = "";
             if (!sentNow) UiHelpers.Toast("Đang mất kết nối, tin sẽ tự gửi khi có mạng");
         }
-
-        // GỬI ẢNH / VIDEO / TỆP
 
         private void AttachImage_Click(object sender, RoutedEventArgs e) => _ = AttachAsync(ImageExt);
         private void AttachVideo_Click(object sender, RoutedEventArgs e) => _ = AttachAsync(VideoExt);
@@ -600,13 +553,9 @@ namespace WinUIChatApp.Views
                 return;
             }
             var data = await UiHelpers.ReadAllBytesAsync(file);
-            // Tin hiện ngay với "Đang gửi..."; tải lên lỗi thì thành "Gửi lỗi" để gửi lại
             if (!Chat.SendFile(target, file.Name, data)) UiHelpers.Toast("Đang mất kết nối, file sẽ tự gửi khi có mạng");
         }
 
-        // XEM ẢNH / VIDEO, TẢI TỆP
-
-        // Bấm vào ảnh / video: xem ngay trong app. Bấm vào tệp: tải về Downloads rồi mở.
         private void Attachment_Click(object sender, RoutedEventArgs e) => OpenMedia(sender);
 
         private void OpenMedia(object sender)
@@ -632,14 +581,10 @@ namespace WinUIChatApp.Views
             }
             UiHelpers.Toast("Đã lưu vào Downloads: " + Path.GetFileName(path));
             if (!open) return;
-            // Mở bằng ứng dụng phù hợp trên máy (Word, PDF...)
             var file = await Windows.Storage.StorageFile.GetFileFromPathAsync(path);
             if (!await Launcher.LaunchFileAsync(file)) UiHelpers.Toast("Không có ứng dụng nào mở được loại tệp này");
         }
 
-        // TÌM TIN NHẮN
-
-        // Kho ảnh / video / file của đoạn chat (ChatFilesSheet bên Android), mở trong cửa sổ Windows riêng.
         private void Gallery_Click(object sender, RoutedEventArgs e)
         {
             if (_target != null) MediaGalleryWindow.Open(_target, txtChatTitle.Text);
@@ -669,7 +614,6 @@ namespace WinUIChatApp.Views
         private void SearchClose_Click(object sender, RoutedEventArgs e) => HideSearch();
         private void SearchGo_Click(object sender, RoutedEventArgs e) => _ = RunSearchAsync(txtSearch.Text.Trim());
 
-        // Enter để tìm, Esc để đóng.
         private void SearchBox_KeyDown(object sender, KeyRoutedEventArgs e)
         {
             if (e.Key == VirtualKey.Escape)
@@ -685,7 +629,6 @@ namespace WinUIChatApp.Views
             }
         }
 
-        // Tìm trên server (giống Android): tin chữ và tên tệp, tối đa 50 kết quả mới nhất.
         private async Task RunSearchAsync(string query)
         {
             var target = _target;
@@ -711,7 +654,6 @@ namespace WinUIChatApp.Views
             _ = JumpToAsync(r.Id);
         }
 
-        // Cuộn tới tin có id này (tải thêm tin cũ nếu chưa có) và làm nổi tin đó.
         private async Task JumpToAsync(long id)
         {
             var target = _target;
@@ -747,8 +689,6 @@ namespace WinUIChatApp.Views
             msg.Highlighted = false;
         }
 
-        // SỬA / THU HỒI / SAO CHÉP
-
         private void Message_RightTapped(object sender, RightTappedRoutedEventArgs e)
         {
             if ((sender as FrameworkElement)?.DataContext is not ChatMessage m) return;
@@ -771,7 +711,6 @@ namespace WinUIChatApp.Views
 
             if (m.IsPending)
             {
-                // Tin chưa gửi được (bottom_sheet_message_actions bên Android)
                 if (m.MessageType == "text") Add("Sao chép", "\uE8C8", CopyText);
                 if (m.IsFailed) Add("Gửi lại", "\uE72C", () => Chat.Resend(m));
                 Add("Xoá tin chưa gửi", "\uE74D", () => Chat.DeletePending(m));
@@ -822,12 +761,9 @@ namespace WinUIChatApp.Views
             if (error != null) UiHelpers.Toast(error);
         }
 
-        // LỜI MỜI VÀO NHÓM TRONG TIN RIÊNG
-
         private void InviteAccept_Click(object sender, RoutedEventArgs e) => _ = AnswerInviteAsync(sender, true);
         private void InviteDecline_Click(object sender, RoutedEventArgs e) => _ = AnswerInviteAsync(sender, false);
 
-        // Bấm Tham gia / Từ chối trên lời mời vào nhóm trong tin nhắn riêng.
         private async Task AnswerInviteAsync(object sender, bool accept)
         {
             if ((sender as FrameworkElement)?.DataContext is not ChatMessage m) return;
@@ -849,9 +785,6 @@ namespace WinUIChatApp.Views
             Opened?.Invoke(ChatTarget.Group(groupId), name);
         }
 
-        // MENU NHÓM
-
-        // Thành viên nhóm (trưởng nhóm, mình, người đang online lên đầu), mời thêm, rời nhóm.
         private void GroupMenu_Click(object sender, RoutedEventArgs e)
         {
             if (_target?.IsGroup != true) return;
